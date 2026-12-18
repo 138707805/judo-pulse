@@ -151,3 +151,13 @@ export function CloseIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function SettingsIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.6-1.2-1.8-3.1-1.9.8a7.7 7.7 0 0 0-2.6-1.5L14.4 3h-4.8l-.3 2.5a7.7 7.7 0 0 0-2.6 1.5l-1.9-.8L3 9.3l1.6 1.2a7.6 7.6 0 0 0 0 3L3 14.7l1.8 3.1 1.9-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.5h4.8l.3-2.5a7.7 7.7 0 0 0 2.6-1.5l1.9.8 1.8-3.1-1.6-1.2Z" />
+    </svg>
+  );
+}
+

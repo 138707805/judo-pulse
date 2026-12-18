@@ -12,11 +12,13 @@ import {
 } from '../lib/share';
 import type { InstallController } from './InstallPrompt';
 import {
+  ArrowRightIcon,
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
   DownloadIcon,
   GiftIcon,
+  SettingsIcon,
   ShareIcon,
   SmartphoneIcon,
 } from './Icons';
@@ -25,10 +27,12 @@ import { JustJudoEmblem, JustJudoWordmark } from './Brand';
 interface GiftTabProps {
   profile: GiftProfile;
   onChange: (next: GiftProfile) => void;
+  /** 글자 크기·테마·출처·배지 문구 설정 패널 열기 */
+  onOpenSettings?: () => void;
   install?: Pick<InstallController, 'canInstall' | 'isIos' | 'promptInstall' | 'openGuide'>;
 }
 
-export function GiftTab({ profile, onChange, install }: GiftTabProps) {
+export function GiftTab({ profile, onChange, onOpenSettings, install }: GiftTabProps) {
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [qrError, setQrError] = useState(false);
   const [copied, setCopied] = useState<'idle' | 'copied' | 'manual'>('idle');
@@ -114,6 +118,25 @@ export function GiftTab({ profile, onChange, install }: GiftTabProps) {
         </p>
       </div>
 
+      {onOpenSettings && (
+        <button
+          type="button"
+          className="settings-entry"
+          onClick={onOpenSettings}
+          aria-haspopup="dialog"
+          data-testid="settings-open-gift"
+        >
+          <span className="settings-entry-icon" aria-hidden="true">
+            <SettingsIcon size={20} />
+          </span>
+          <span className="settings-entry-text">
+            <strong>글자 크기 · 테마 · 출처 설정</strong>
+            <span>글자가 작거나 커 보일 때, 화면 테마를 바꿀 때 한 번에</span>
+          </span>
+          <ArrowRightIcon size={18} className="settings-entry-arrow" />
+        </button>
+      )}
+
       <div className="share-card share-primary" data-testid="share-card">
         <div className="qr-brand">
           <JustJudoEmblem size={38} decorative />
@@ -176,7 +199,7 @@ export function GiftTab({ profile, onChange, install }: GiftTabProps) {
           {copied === 'copied' && '링크를 복사했어요. 카카오톡·문자로 보내보세요.'}
           {copied === 'manual' && '클립보드에 바로 복사할 수 없어요. 위 링크를 길게 눌러 복사하세요.'}
         </p>
-        <p className="qr-brand-line">JUST JUDO GYM · 박달 저스트유도짐</p>
+        <p className="qr-brand-line">JUST JUDO GYM · 저스트 유도</p>
       </div>
 
       <div className="install-card" data-testid="install-card">
@@ -257,7 +280,7 @@ export function GiftTab({ profile, onChange, install }: GiftTabProps) {
         <div className="badge-editor-body">
           <p className="badge-editor-hint">
             도장 이름·관장님 성함·한 줄 메시지를 바꾸면 앱 위 배지와 링크·QR 코드가 바로 바뀝니다. 기본값은{' '}
-            <strong>박달 저스트유도짐</strong>입니다.
+            <strong>저스트 유도</strong>입니다.
           </p>
 
           <div className="gift-preview" data-testid="gift-preview">

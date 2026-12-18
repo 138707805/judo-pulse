@@ -5,8 +5,8 @@
 
 - 라이브: <https://just-judo-news.pages.dev> (이전 주소 <https://judo-pulse.pages.dev> 도 같은 빌드로 동기화)
 - 자료 확인일: **2026-12-18 (KST)**
-- 공유 링크 예: `https://just-judo-news.pages.dev/?dojo=박달%20저스트유도짐&master=김도현&msg=늘%20감사합니다`
-- 기본 도장 배지: `TO. 박달 저스트유도짐 관장님께` (도장 이름을 바꾸지 않아도 바로 표시)
+- 공유 링크 예: `https://just-judo-news.pages.dev/?dojo=저스트%20유도&master=김도현&msg=늘%20감사합니다`
+- 기본 도장 배지: `TO. 저스트 유도 관장님께` (도장 이름을 바꾸지 않아도 바로 표시)
 
 ## 저스트유도짐 브랜드 반영
 
@@ -51,13 +51,22 @@
 - 기본 화면에 **QR 코드로 공유하기 · 링크 복사 · 홈 화면에 설치 방법**을 먼저 배치
 - **QR 코드** 생성·PNG 저장 (QR 카드 상단에 저스트 유도 뉴스·Just Judo 브랜딩), **공유 링크** 복사·공유
 - **`앱으로 설치`** 버튼(지원 브라우저) 또는 iPhone Safari / Android Chrome **2단계 설치 안내**
-- **`배지 문구 바꾸기`** 접기/펼치기 패널: 도장 이름·관장님 성함·한 줄 메시지(기본값 **박달 저스트유도짐**)를 바꾸면 앱 상단 배지(`TO. ○○유도관 ○○○ 관장님께`)와 링크·QR 코드가 바로 바뀝니다.
-- 같은 내용이 URL 파라미터(`dojo`, `master`, `msg`)로 전달되어 링크 하나로 그대로 전달됩니다. 기본 도장명(박달 저스트유도짐)은 주소창 파라미터에서 생략됩니다.
+- **`배지 문구 바꾸기`** 접기/펼치기 패널: 도장 이름·관장님 성함·한 줄 메시지(기본값 **저스트 유도**)를 바꾸면 앱 상단 배지(`TO. ○○유도관 ○○○ 관장님께`)와 링크·QR 코드가 바로 바뀝니다.
+- 같은 내용이 URL 파라미터(`dojo`, `master`, `msg`)로 전달되어 링크 하나로 그대로 전달됩니다. 기본 도장명(저스트 유도)은 주소창 파라미터에서 생략됩니다.
+- QR 카드 하단 문구는 `JUST JUDO GYM · 저스트 유도`로 표시됩니다.
+
+### 4. 설정 (v4)
+- 헤더의 **톱니바퀴(설정)** 버튼과 **공유·설치** 탭의 `글자 크기 · 테마 · 출처 설정` 버튼으로 설정 모달을 엽니다. (Escape·바깥 클릭·닫기 버튼으로 닫힘)
+- **글자 크기**: `작게`(15px) / `보통`(16px) / `크게`(18px) / `아주 크게`(20px) — 문서 루트 `font-size`를 즉시 바꿔 앱 전체에 반영하고 `localStorage`(`judo-pulse:font-size`)에 저장합니다.
+- **테마**: `시스템` / `라이트` / `다크` — 선택값을 저장하고 즉시 적용합니다. (헤더의 해·달 버튼은 라이트↔다크 빠른 전환)
+- **배지 문구**: 도장 이름·관장님 성함·한 줄 메시지를 설정 안에서 바로 바꾸고, `기본값 초기화`로 `TO. 저스트 유도 관장님께`로 되돌립니다.
+- **출처 및 데이터 기준일**: 대한유도회·IJF·British Judo·Judo Australia 공식 출처 링크 목록과 마지막 확인일 `2026-12-18 (KST)`를 표시합니다.
 - 공유 링크는 현재 열린 주소(`window.location.origin`, 새 도메인 `https://just-judo-news.pages.dev`)를 기준으로 만들어집니다.
 
 ### 공통
-- **PWA**: `manifest.webmanifest` + 서비스 워커(`sw.js`, 캐시 `just-judo-news-v3`)로 앱 셸 오프라인 캐시, [홈 화면에 추가] 지원
-- **다크 / 라이트 모드**: 시스템 설정을 따르며 헤더 버튼으로 전환(저장됨)
+- **PWA**: `manifest.webmanifest` + 서비스 워커(`sw.js`, 캐시 `just-judo-news-v4`)로 앱 셸 오프라인 캐시, [홈 화면에 추가] 지원
+- **다크 / 라이트 모드**: 시스템 설정을 따르며 헤더 버튼·설정 패널에서 전환(저장됨)
+- **글자 크기 4단계**: 설정 패널에서 앱 전체 글자 크기를 바꾸고 기기에 저장
 - **뒤로가기 히스토리 미누적**: 탭·파라미터 변경은 모두 `history.replaceState` 사용 (`pushState` 없음)
 - 반응형 (모바일 390px 우선, PC·태블릿 대응), 접근성(대비·44px 터치 영역·스킵 링크·aria 속성)
 - 외부 폰트·라이브러리 호출 없음 — QR 코드도 브라우저에서 직접 생성, 로고·워드마크는 인라인 SVG
@@ -65,7 +74,7 @@
 ## 기술 스택
 
 - Vite 8 + React 19 + TypeScript 7
-- Vitest 5 + Testing Library (단위·컴포넌트 테스트 47개)
+- Vitest 5 + Testing Library (단위·컴포넌트 테스트 59개)
 - `qrcode` (QR 생성)
 - 배포: Cloudflare Pages (`just-judo-news.pages.dev`, 프로젝트 `just-judo-news`)
 
@@ -86,20 +95,23 @@ src/
   App.tsx                  탭 상태·테마·선물 프로필·replaceState URL 동기화
   components/
     Brand.tsx              저스트유도짐 엠블럼 · Just Judo 워드마크 SVG
-    Header.tsx             브랜드·다크모드 버튼·선물 배지
+    Header.tsx             브랜드·다크모드·설정 버튼·선물 배지
     TabNav.tsx             하단(모바일)/상단(PC) 탭
     ScheduleTab.tsx        대회 일정 (히어로·필터·D-day·월별 목록)
     RulesTab.tsx           규칙 변경 (타임라인·필터·비교 카드)
     GiftTab.tsx            공유·설치 (QR·링크·설치 안내·배지 문구 접기 패널)
     InstallPrompt.tsx      앱 설치 훅·배너·2단계 설치 안내 시트
+    SettingsPanel.tsx      설정 모달(글자 크기·테마·배지 문구·출처/기준일)
   data/
     events.ts              대회 25개 (출처·확인일 포함)
     rules.ts               규칙 변경 22개 + 타임라인 (출처 포함)
+    sources.ts             설정 패널용 공식 출처 목록(대한유도회·IJF·British Judo·Judo Australia)
   lib/
     dday.ts                KST 날짜·D-day 계산
     share.ts               선물 프로필 기본값·공유 URL(새 도메인 기본값)
     install.ts             PWA 설치(beforeinstallprompt) 도우미
     theme.ts               테마 설정
+    fontSize.ts            글자 크기 4단계 설정·적용
 public/
   manifest.webmanifest     PWA 매니페스트
   sw.js                    서비스 워커

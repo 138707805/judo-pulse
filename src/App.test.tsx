@@ -53,7 +53,7 @@ describe('<App />', () => {
       '국내외 유도 대회 일정과 IJF 최신 개정 규칙을 한눈에',
     );
     const ribbon = screen.getByRole('status', { name: '선물 배지' });
-    expect(ribbon.textContent).toContain('박달 저스트유도짐 관장님께');
+    expect(ribbon.textContent).toContain('TO. 저스트 유도 관장님께');
     // 기본 도장명은 주소창 파라미터를 더럽히지 않는다
     expect(window.location.search).not.toContain('dojo=');
   });
@@ -270,7 +270,7 @@ describe('<App />', () => {
     // 배지 편집 패널은 기본이 접힘
     const editor = screen.getByTestId('badge-editor') as HTMLDetailsElement;
     expect(editor.open).toBe(false);
-    expect(screen.getByTestId('gift-preview-summary').textContent).toContain('TO. 박달 저스트유도짐 관장님께');
+    expect(screen.getByTestId('gift-preview-summary').textContent).toContain('TO. 저스트 유도 관장님께');
 
     await user.clear(screen.getByLabelText('도장 이름'));
     await user.type(screen.getByLabelText('도장 이름'), '한길유도관');
@@ -377,5 +377,126 @@ describe('<App />', () => {
     await user.click(screen.getByRole('button', { name: '설치 안내 닫기' }));
     expect(screen.queryByTestId('install-banner')).toBeNull();
     expect(localStorage.getItem(INSTALL_DISMISS_KEY)).toBe('1');
+  });
+
+  it('설정: 헤더 버튼으로 열고 글자 크기 4단계를 바꾸면 루트 font-size 와 저장소에 즉시 반영된다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(document.documentElement.style.fontSize).toBe('16px');
+
+    await user.click(screen.getByRole('button', { name: '설정' }));
+    const dialog = screen.getByRole('dialog', { name: '설정' });
+    expect(within(dialog).getAllByRole('button', { name: '작게' })).toHaveLength(1);
+    expect(within(dialog).getByRole('button', { name: '보통' }).getAttribute('aria-pressed')).toBe('true');
+
+    await user.click(within(dialog).getByRole('button', { name: '크게' }));
+    expect(document.documentElement.style.fontSize).toBe('18px');
+    expect(document.documentElement.dataset.fontSize).toBe('large');
+    expect(localStorage.getItem('judo-pulse:font-size')).toBe('large');
+    expect(within(dialog).getByTestId('settings-font-value').textContent).toContain('크게');
+    expect(within(dialog).getByRole('button', { name: '크게' }).getAttribute('aria-pressed')).toBe('true');
+
+    await user.click(within(dialog).getByRole('button', { name: '아주 크게' }));
+    expect(document.documentElement.style.fontSize).toBe('20px');
+    expect(localStorage.getItem('judo-pulse:font-size')).toBe('xlarge');
+
+    await user.click(within(dialog).getByRole('button', { name: '작게' }));
+    expect(document.documentElement.style.fontSize).toBe('15px');
+    expect(localStorage.getItem('judo-pulse:font-size')).toBe('small');
+
+    await user.click(within(dialog).getByRole('button', { name: '보통' }));
+    expect(document.documentElement.style.fontSize).toBe('16px');
+    expect(localStorage.getItem('judo-pulse:font-size')).toBe('normal');
+
+    await user.click(within(dialog).getByRole('button', { name: '설정 닫기' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('설정: 저장된 글자 크기로 앱을 다시 열면 그 크기로 시작한다', () => {
+    localStorage.setItem('judo-pulse:font-size', 'xlarge');
+    render(<App />);
+    expect(document.documentElement.style.fontSize).toBe('20px');
+    expect(document.documentElement.dataset.fontSize).toBe('xlarge');
+  });
+
+  it('설정: 테마를 시스템·라이트·다크로 바꾸고 저장한다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '설정' }));
+    const dialog = screen.getByRole('dialog', { name: '설정' });
+
+    await user.click(within(dialog).getByRole('button', { name: /^다크/ }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(localStorage.getItem('judo-pulse:theme')).toBe('dark');
+    expect(within(dialog).getByRole('button', { name: /^다크/ }).getAttribute('aria-pressed')).toBe('true');
+
+    await user.click(within(dialog).getByRole('button', { name: /^라이트/ }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem('judo-pulse:theme')).toBe('light');
+
+    await user.click(within(dialog).getByRole('button', { name: /^시스템/ }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem('judo-pulse:theme')).toBe('system');
+    expect(within(dialog).getByTestId('settings-theme-value').textContent).toBe('시스템');
+  });
+
+  it('설정: 배지 문구를 바꾸면 헤더 배지에 반영되고 기본값 초기화로 되돌린다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '설정' }));
+    const dialog = screen.getByRole('dialog', { name: '설정' });
+
+    const dojoInput = within(dialog).getByLabelText('도장 이름') as HTMLInputElement;
+    expect(dojoInput.value).toBe('저스트 유도');
+    expect(within(dialog).getByTestId('settings-badge-preview').textContent).toBe('TO. 저스트 유도 관장님께');
+    expect(within(dialog).getByTestId('settings-badge-reset')).toBeDisabled();
+
+    await user.clear(dojoInput);
+    await user.type(dojoInput, '한길유도관');
+    await user.type(within(dialog).getByLabelText('관장님 성함'), '김도현');
+    await user.type(within(dialog).getByLabelText(/한 줄 메시지/), '늘 감사합니다');
+
+    expect(within(dialog).getByTestId('settings-badge-preview').textContent).toBe(
+      'TO. 한길유도관 김도현 관장님께',
+    );
+    const ribbon = screen.getByRole('status', { name: '선물 배지' });
+    expect(ribbon.textContent).toContain('TO. 한길유도관 김도현 관장님께');
+    expect(ribbon.textContent).toContain('늘 감사합니다');
+
+    const reset = within(dialog).getByTestId('settings-badge-reset');
+    expect(reset).not.toBeDisabled();
+    await user.click(reset);
+
+    expect(dojoInput.value).toBe('저스트 유도');
+    expect((within(dialog).getByLabelText('관장님 성함') as HTMLInputElement).value).toBe('');
+    expect(within(dialog).getByTestId('settings-badge-preview').textContent).toBe('TO. 저스트 유도 관장님께');
+    expect(screen.getByRole('status', { name: '선물 배지' }).textContent).toContain('TO. 저스트 유도 관장님께');
+    expect(within(dialog).getByTestId('settings-badge-reset')).toBeDisabled();
+  });
+
+  it('설정: 공유·설치 탭에서도 열 수 있고 공식 출처·마지막 확인일(2026-12-18)을 보여준다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '공유·설치' }));
+    expect(screen.getByText('JUST JUDO GYM · 저스트 유도')).toBeTruthy();
+
+    await user.click(screen.getByTestId('settings-open-gift'));
+    const dialog = screen.getByRole('dialog', { name: '설정' });
+    const sources = within(dialog).getByTestId('settings-sources');
+    for (const org of ['대한유도회', 'IJF (국제유도연맹)', 'British Judo', 'Judo Australia']) {
+      expect(within(sources).getByText(org)).toBeTruthy();
+    }
+    const links = within(sources).getAllByRole('link');
+    expect(links.length).toBeGreaterThanOrEqual(10);
+    for (const a of links) {
+      expect(a.getAttribute('href')).toMatch(/^https?:\/\//);
+      expect(a.getAttribute('target')).toBe('_blank');
+    }
+    expect(within(dialog).getByTestId('settings-verified-at').textContent).toBe(
+      '마지막 확인일 2026-12-18 (KST)',
+    );
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

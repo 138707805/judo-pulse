@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { TabNav } from './components/TabNav';
 import { ScheduleTab } from './components/ScheduleTab';
 import { RulesTab } from './components/RulesTab';
 import { GiftTab } from './components/GiftTab';
+import { SettingsPanel } from './components/SettingsPanel';
 import { InstallBanner, InstallGuideSheet, useInstallPrompt } from './components/InstallPrompt';
 import type { TabId } from './types';
 import { toKstDateString } from './lib/dday';
@@ -25,6 +26,12 @@ import {
   type ThemeSetting,
 } from './lib/theme';
 import { VERIFIED_AT } from './data/events';
+import {
+  applyFontSize,
+  readFontSize,
+  saveFontSize,
+  type FontSizeLevel,
+} from './lib/fontSize';
 
 function readTabFromUrl(): TabId {
   if (typeof window === 'undefined') return 'schedule';
@@ -58,12 +65,19 @@ export default function App() {
   const [today] = useState<string>(() => toKstDateString(new Date()));
   const [themeSetting, setThemeSetting] = useState<ThemeSetting>(() => readTheme());
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(readTheme()));
+  const [fontSize, setFontSize] = useState<FontSizeLevel>(() => readFontSize());
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const install = useInstallPrompt();
 
   // 테마 적용
   useEffect(() => {
     setResolvedTheme(applyTheme(themeSetting));
   }, [themeSetting]);
+
+  // 글자 크기 적용 (문서 루트 font-size)
+  useEffect(() => {
+    applyFontSize(fontSize);
+  }, [fontSize]);
 
   useEffect(() => {
     if (themeSetting !== 'system' || typeof window.matchMedia !== 'function') return;
@@ -93,7 +107,7 @@ export default function App() {
     else url.searchParams.set('tab', tab);
 
     const clean = sanitizeProfile(profile);
-    // 기본 도장 배지(박달 저스트유도짐)는 주소창을 더럽히지 않도록 파라미터에서 뺀다.
+    // 기본 도장 배지(저스트 유도)는 주소창을 더럽히지 않도록 파라미터에서 뺀다.
     if (clean.dojo && clean.dojo !== DEFAULT_PROFILE.dojo) url.searchParams.set('dojo', clean.dojo);
     else url.searchParams.delete('dojo');
     if (clean.master) url.searchParams.set('master', clean.master);
@@ -121,11 +135,22 @@ export default function App() {
     return () => window.cancelAnimationFrame(id);
   }, [tab]);
 
-  const toggleTheme = () => {
-    const next: ThemeSetting = resolvedTheme === 'dark' ? 'light' : 'dark';
+  const changeTheme = (next: ThemeSetting) => {
     setThemeSetting(next);
     saveTheme(next);
   };
+
+  const toggleTheme = () => {
+    changeTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+  };
+
+  const changeFontSize = (next: FontSizeLevel) => {
+    setFontSize(next);
+    saveFontSize(next);
+  };
+
+  const openSettings = useCallback(() => setSettingsOpen(true), []);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
   return (
     <div className="app">
@@ -136,6 +161,7 @@ export default function App() {
         profile={profile}
         resolvedTheme={resolvedTheme}
         onToggleTheme={toggleTheme}
+        onOpenSettings={openSettings}
         canInstall={install.canInstall}
         onInstall={() => void install.promptInstall()}
       />
@@ -145,7 +171,14 @@ export default function App() {
         <InstallBanner install={install} />
         {tab === 'schedule' && <ScheduleTab today={today} />}
         {tab === 'rules' && <RulesTab />}
-        {tab === 'gift' && <GiftTab profile={profile} onChange={setProfile} install={install} />}
+        {tab === 'gift' && (
+          <GiftTab
+            profile={profile}
+            onChange={setProfile}
+            onOpenSettings={openSettings}
+            install={install}
+          />
+        )}
       </main>
 
       <footer className="site-footer">
@@ -160,6 +193,16 @@ export default function App() {
       </footer>
 
       <InstallGuideSheet install={install} />
+      <SettingsPanel
+        open={settingsOpen}
+        onClose={closeSettings}
+        fontSize={fontSize}
+        onFontSizeChange={changeFontSize}
+        themeSetting={themeSetting}
+        onThemeChange={changeTheme}
+        profile={profile}
+        onProfileChange={setProfile}
+      />
     </div>
   );
 }

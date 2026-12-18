@@ -2338,3 +2338,403 @@ input {
     min-height: 44px;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v4 — 설정 패널(글자 크기·테마·출처·배지 문구) · 공유·설치 탭 진입 버튼
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 공유·설치 탭의 설정 진입 버튼 ──────────────────────── */
+.settings-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 60px;
+  margin-bottom: 0.9rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.settings-entry:hover {
+  border-color: var(--primary);
+  background: var(--surface-2);
+}
+
+.settings-entry:active {
+  transform: scale(0.99);
+}
+
+.settings-entry-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.settings-entry-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.settings-entry-text strong {
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.settings-entry-text span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.settings-entry-arrow {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+/* ── 설정 모달/시트 ─────────────────────────────────────── */
+.settings-backdrop {
+  z-index: 80;
+}
+
+.settings-sheet {
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-head-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.settings-head-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.settings-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  line-height: 1.3;
+}
+
+.settings-title {
+  font-size: 1.22rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.settings-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.85rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--bg);
+}
+
+.settings-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 0.85rem 0.85rem;
+}
+
+.settings-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+
+.settings-section-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.settings-section-value {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.settings-hint {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* 글자 크기 · 테마 선택 (분할 버튼) */
+.segmented {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.segmented-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.segmented-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.segmented-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-height: 58px;
+  padding: 0.35rem 0.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.segmented-btn:hover {
+  border-color: var(--primary);
+}
+
+.segmented-btn.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgb(22 50 158 / 0.25);
+}
+
+.segmented-sample {
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.segmented-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.segmented-sub {
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.segmented-btn.is-active .segmented-sub {
+  color: rgb(255 255 255 / 0.88);
+}
+
+/* 배지 문구 */
+.settings-badge-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #07080b 0%, #0d1634 100%);
+  color: var(--gold-bright);
+  font-size: 0.92rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.settings-fields .field input {
+  background: var(--surface-2);
+}
+
+.settings-badge-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+}
+
+.settings-badge-default {
+  margin-top: 0;
+}
+
+.settings-badge-actions .btn {
+  min-height: 40px;
+  padding: 0 0.8rem;
+  font-size: 0.84rem;
+}
+
+.settings-badge-actions .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 출처 및 데이터 기준일 */
+.settings-verified {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.6rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.settings-sources-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.settings-sources,
+.settings-source-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.settings-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+}
+
+.settings-source-group {
+  border-top: 1px dashed var(--line);
+  padding-top: 0.55rem;
+}
+
+.settings-source-group:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.settings-source-org {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.settings-source-org strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.settings-source-org span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.settings-source-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-top: 0.3rem;
+}
+
+.settings-source-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 34px;
+  padding: 0.15rem 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary-strong);
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.settings-source-links a:hover {
+  text-decoration: underline;
+}
+
+.settings-source-links a svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.settings-done {
+  margin: 0.7rem 1rem calc(0.9rem + env(safe-area-inset-bottom));
+  width: calc(100% - 2rem);
+  flex-shrink: 0;
+}
+
+@media (max-width: 380px) {
+  .segmented-label {
+    font-size: 0.72rem;
+  }
+}
+
+@media (min-width: 760px) {
+  .settings-sheet {
+    border-radius: 22px;
+  }
+
+  .settings-done {
+    margin-bottom: 1rem;
+  }
+}

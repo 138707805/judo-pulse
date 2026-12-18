@@ -1,19 +1,28 @@
 import type { ResolvedTheme } from '../lib/theme';
 import type { GiftProfile } from '../lib/share';
 import { ribbonText } from '../lib/share';
-import { DownloadIcon, MoonIcon, SunIcon } from './Icons';
+import { DownloadIcon, MoonIcon, SettingsIcon, SunIcon } from './Icons';
 import { JustJudoEmblem } from './Brand';
 
 interface HeaderProps {
   profile: GiftProfile;
   resolvedTheme: ResolvedTheme;
   onToggleTheme: () => void;
+  /** 설정 패널(글자 크기·테마·출처·배지 문구) 열기 */
+  onOpenSettings: () => void;
   /** beforeinstallprompt 를 받은 경우 헤더에서 바로 원터치 설치 */
   canInstall?: boolean;
   onInstall?: () => void;
 }
 
-export function Header({ profile, resolvedTheme, onToggleTheme, canInstall = false, onInstall }: HeaderProps) {
+export function Header({
+  profile,
+  resolvedTheme,
+  onToggleTheme,
+  onOpenSettings,
+  canInstall = false,
+  onInstall,
+}: HeaderProps) {
   const ribbon = ribbonText(profile);
   const isDark = resolvedTheme === 'dark';
 
@@ -44,6 +53,17 @@ export function Header({ profile, resolvedTheme, onToggleTheme, canInstall = fal
             title={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
           >
             {isDark ? <SunIcon size={21} /> : <MoonIcon size={21} />}
+          </button>
+          <button
+            type="button"
+            className="icon-btn settings-open-btn"
+            onClick={onOpenSettings}
+            aria-label="설정"
+            title="설정"
+            aria-haspopup="dialog"
+            data-testid="settings-open-header"
+          >
+            <SettingsIcon size={21} />
           </button>
         </div>
       </div>

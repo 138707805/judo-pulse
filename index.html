@@ -18,7 +18,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="mobile-web-app-capable" content="yes" />
     <script>
-      // 첫 화면 깜빡임 방지: 저장된 테마를 페인트 전에 적용
+      // 첫 화면 깜빡임 방지: 저장된 테마·글자 크기를 페인트 전에 적용
       (function () {
         try {
           var t = localStorage.getItem('judo-pulse:theme');
@@ -28,6 +28,9 @@
           } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
             document.documentElement.dataset.theme = 'dark';
           }
+          var f = localStorage.getItem('judo-pulse:font-size');
+          var px = f === 'small' ? 15 : f === 'large' ? 18 : f === 'xlarge' ? 20 : 16;
+          document.documentElement.style.fontSize = px + 'px';
         } catch (e) {}
       })();
     </script>
