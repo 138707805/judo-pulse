@@ -4,7 +4,7 @@
 대한유도회·IJF 공식 자료를 바탕으로 만들었습니다.
 
 - 라이브: <https://just-judo-news.pages.dev> (이전 주소 <https://judo-pulse.pages.dev> 도 같은 빌드로 동기화)
-- 자료 확인일: **2026-12-18 (KST)**
+- 자료 확인일: **2026-12-18 (KST)** · 자동 수집: 매일 1회 (마지막 수집 시각은 앱 설정 → 출처 및 데이터 기준일에 표시)
 - 공유 링크 예: `https://just-judo-news.pages.dev/?dojo=저스트%20유도&master=김도현&msg=늘%20감사합니다`
 - 기본 도장 배지: `TO. 저스트 유도 관장님께` (도장 이름을 바꾸지 않아도 바로 표시)
 
@@ -32,9 +32,11 @@
 - 첫 화면 설치 배너는 닫으면 다시 뜨지 않습니다(`localStorage`).
 
 ### 1. 대회 일정 탭
-- 2026년 12월 ~ 2027년 주요 대회 **25개** 수록 (대한유도회 공지·시도유도회·부안군체육회, IJF 공식 캘린더와 대회 페이지 기준)
+- 2026년 12월 ~ 2027년 주요 대회: **검증 기본 일정 25개 + 자동 수집 일정** (현재 총 40개 = 전국·국제 30 + 경기도·시군 10)
+- **경기도·시군 대회 (v5)**: 경기도시군 유도회·유도왕닷컴·유술가들에서 확인한 2026년 10~12월 경기도 시·군 대회 10개(수원·고양·성남·김포·하남·과천·시흥·화성 + 추계 경기도회장배·경기도지사배)를 출처·날짜·장소·**참가 구분**과 함께 수록. 2027년 일정이 올라오면 매일 자동 수집이 반영합니다.
+- 분류 필터: **전체 / 전국·국제 / 경기도·시군 / 생활체육** (검색 결과에 맞춰 개수 갱신). 경기도 대회 카드에는 `경기도·시군` 뱃지, 참가 구분(예: 생활체육부 초등부·중고등부·일반부) 행이 표시됩니다.
+- **최근에 열린 대회**: 지난 150일 이내 종료된 대회를 목록 아래 '종료' 섹션으로 분리해 보여줍니다 (경기도 대회 이력 포함).
 - **빠른 키워드 검색**: 대회명·장소·도시·주최·성격·비고를 검색 (예: `부산`, `그랜드슬램`) + 빠른 검색어 칩 + 검색어 지우기
-- 분류 필터: **전체 / 국내 / 국제 / 생활체육** (검색 결과에 맞춰 개수 갱신)
 - **다가오는 대회** 히어로 카드 + **D-day 배지** (D-49, D-DAY, 진행 중, 일정 미정) — 검색 중에는 결과에 집중하도록 히어로를 숨깁니다.
 - 월별 그룹, 날짜·장소·접수 기간·비고·공식 링크·자료 확인일, 넉넉한 카드 여백과 44px 터치 영역
 - 대한유도회 2027년도 사업일정표는 아직 공지 전(2026-12-18 확인)이라 공지된 대회만 실었습니다.
@@ -74,9 +76,10 @@
 ## 기술 스택
 
 - Vite 8 + React 19 + TypeScript 7
-- Vitest 5 + Testing Library (단위·컴포넌트 테스트 59개)
+- Vitest 5 + Testing Library (단위·컴포넌트 테스트 66개)
 - `qrcode` (QR 생성)
-- 배포: Cloudflare Pages (`just-judo-news.pages.dev`, 프로젝트 `just-judo-news`)
+- 배포: Cloudflare Pages (`just-judo-news.pages.dev`, 프로젝트 `just-judo-news` / `judo-pulse.pages.dev`, 프로젝트 `judo-pulse`)
+- 자동 수집: `scripts/sync-judo-data.mjs` (Node 22 내장 fetch, 별도 의존성 없음) + GitHub Actions `.github/workflows/sync-data.yml` (매일 06:00 KST + `workflow_dispatch`)
 
 ## 개발 명령
 
@@ -85,6 +88,7 @@ npm install
 npm run dev       # http://localhost:5173
 npm test          # 단위 테스트
 npm run build     # 타입 검사 + 프로덕션 빌드 (dist/)
+node scripts/sync-judo-data.mjs # 대회 일정 자동 수집 → src/data/synced-events.json · sync-meta.json 갱신
 python3 scripts/make_icons.py   # PWA 아이콘 재생성 (PIL)
 ```
 
@@ -103,9 +107,12 @@ src/
     InstallPrompt.tsx      앱 설치 훅·배너·2단계 설치 안내 시트
     SettingsPanel.tsx      설정 모달(글자 크기·테마·배지 문구·출처/기준일)
   data/
-    events.ts              대회 25개 (출처·확인일 포함)
+    events.ts              기본 검증 대회 25개 + 자동 수집 일정 병합(mergeEvents) → EVENTS
+    synced-events.json     자동 수집 일정 (대한유도회·유술가들·유도왕닷컴·IJF·경기도)
+    sync-meta.json         마지막 수집 시각·소스별 상태·링크 점검 결과
+    sync.ts                수집 상태 메타데이터 로더·표시용 포맷
     rules.ts               규칙 변경 22개 + 타임라인 (출처 포함)
-    sources.ts             설정 패널용 공식 출처 목록(대한유도회·IJF·British Judo·Judo Australia)
+    sources.ts             설정 패널용 공식 출처 목록(대한유도회·유술가들·유도왕닷컴·수원시유도회·경기도체육회·IJF·British Judo·Judo Australia)
   lib/
     dday.ts                KST 날짜·D-day 계산
     share.ts               선물 프로필 기본값·공유 URL(새 도메인 기본값)
@@ -118,7 +125,9 @@ public/
   favicon.svg              저스트유도짐 엠블럼 파비콘
   brand/                   저스트유도짐 엠블럼·워드마크 SVG
   icons/                   PWA 아이콘 (192/512/maskable/apple-touch)
+scripts/sync-judo-data.mjs 대회 일정 자동 수집 스크립트
 scripts/make_icons.py      아이콘 생성 스크립트
+.github/workflows/sync-data.yml  매일 자동 수집 → 테스트·빌드 → 커밋 → Cloudflare Pages 배포
 ```
 
 ## 자료 출처
@@ -130,6 +139,11 @@ scripts/make_icons.py      아이콘 생성 스크립트
 
 **국제 일정**
 - IJF Calendar 2026 (2026-10-06판), IJF Calendar 2027 (2026-10-26판), IJF 대회 페이지 `ijf.org/events/...`
+
+**경기도·시군 일정 (v5)**
+- 유술가들 경기도 유도 대회 (`yusulga.com/tournaments/region/경기/judo`) — 2026년 10~11월 시·군 대회 8개
+- 유도왕닷컴 경기일정 (스포츠다이어리 연결) — 제50회 추계 경기도회장배(12.11), 2026 경기도지사배(12.12~13)
+- 수원시유도회 공지, 경기도체육회 종목단체(경기도유도회) — 2027년 확정 일정 없음 확인(2026-12-19)
 
 **규칙 변경**
 - IJF — *Judo Presents the New Rules* (2024-12-13), *New Rules: What to Remember* (2024-12-17), *Rules Confirmed Ahead of a New Season* (2026-01-06)

@@ -1,4 +1,5 @@
-import type { EventCategory, JudoEvent } from '../types';
+import type { EventCategory, EventScope, JudoEvent } from '../types';
+import syncedData from './synced-events.json';
 
 /** 이 앱의 모든 일정·규칙 자료를 마지막으로 확인한 날짜 (KST) */
 export const VERIFIED_AT = '2026-12-18';
@@ -19,7 +20,13 @@ export const CATEGORY_LABEL: Record<EventCategory, string> = {
   lifestyle: '생활체육',
 };
 
-export const EVENTS: JudoEvent[] = [
+export const SCOPE_LABEL: Record<EventScope, string> = {
+  national: '전국·국제',
+  gyeonggi: '경기도·시군',
+};
+
+/** 손으로 검증해 넣은 기본 일정 (대회 25개, 2026-12-18 확인) */
+export const CURATED_EVENTS: JudoEvent[] = [
   // ───────────────────────── 2026년 12월 (국내) ─────────────────────────
   {
     id: 'buan-noul-2026',
@@ -420,3 +427,54 @@ export const EVENTS: JudoEvent[] = [
     verifiedAt: VERIFIED_AT,
   },
 ];
+
+// ───────────────────────── 자동 수집 데이터 병합 ─────────────────────────
+
+/** scripts/sync-judo-data.mjs 가 갱신하는 자동 수집 일정 */
+const RAW_SYNCED: JudoEvent[] = Array.isArray((syncedData as { events?: JudoEvent[] }).events)
+  ? ((syncedData as { events?: JudoEvent[] }).events as JudoEvent[])
+  : [];
+
+export const SYNCED_AT: string =
+  (syncedData as { syncedDateKst?: string }).syncedDateKst ?? VERIFIED_AT;
+
+export const SYNCED_EVENTS: JudoEvent[] = RAW_SYNCED.filter(
+  (e) => typeof e?.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.start ?? '') && /^\d{4}-\d{2}-\d{2}$/.test(e.end ?? ''),
+).map((e) => ({ ...e, scope: e.scope ?? 'national' }));
+
+function normEventName(value: string): string {
+  return value.toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+}
+
+function overlaps(a: { start: string; end: string }, b: { start: string; end: string }): boolean {
+  return a.start <= b.end && b.start <= a.end;
+}
+
+/**
+ * 손으로 검증한 기본 일정과 자동 수집 일정을 합친다.
+ * - 같은 이름·같은 시작일이면 기본 일정을 우선한다 (검증 메모·출처가 더 풍부).
+ * - 국제 대회는 시작일이 같고 기간이 겹치면 같은 대회로 간주해 중복을 막는다 (예: 세계선수권 개인전·혼성단체전).
+ * - 경기도·시군 일정은 자동 수집분이 그대로 추가된다.
+ */
+export function mergeEvents(curated: JudoEvent[], synced: JudoEvent[]): JudoEvent[] {
+  const out: JudoEvent[] = curated.map((e) => ({ ...e, scope: e.scope ?? 'national' }));
+  const seen = new Set(out.map((e) => `${normEventName(e.name)}|${e.start}`));
+  const ids = new Set(out.map((e) => e.id));
+  for (const s of synced) {
+    const key = `${normEventName(s.name)}|${s.start}`;
+    if (seen.has(key) || ids.has(s.id)) continue;
+    if (
+      s.category === 'international' &&
+      out.some((c) => c.category === 'international' && c.start === s.start && overlaps(c, s))
+    ) {
+      continue;
+    }
+    out.push({ ...s, scope: s.scope ?? 'national' });
+    seen.add(key);
+    ids.add(s.id);
+  }
+  return out.sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
+}
+
+/** 앱이 쓰는 전체 대회 일정 = 기본 검증 일정 + 자동 수집 일정 */
+export const EVENTS: JudoEvent[] = mergeEvents(CURATED_EVENTS, SYNCED_EVENTS);

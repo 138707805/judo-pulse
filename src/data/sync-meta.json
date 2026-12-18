@@ -1,0 +1,106 @@
+{
+  "lastSyncedAt": "2026-12-18T17:55:13.764Z",
+  "lastSyncedDateKst": "2026-12-19",
+  "sources": [
+    {
+      "id": "kja-schedule",
+      "name": "대한유도회 대회일정",
+      "url": "http://judo.sports.or.kr/Match/Country/schedule.asp",
+      "status": "ok",
+      "count": 1,
+      "fetchedAt": "2026-12-18T17:55:14.673Z",
+      "note": "2026·2027년 등록 대회 중 예정 1건 (POST ajax/MatchList.asp 파싱)"
+    },
+    {
+      "id": "kja-notices",
+      "name": "대한유도회 공지(참가신청)",
+      "url": "http://judo.sports.or.kr/News/Notice/list.asp",
+      "status": "ok",
+      "count": 2,
+      "fetchedAt": "2026-12-18T17:55:15.832Z",
+      "note": "최신 공지 25건 중 참가신청 안내 2건 상세 파싱"
+    },
+    {
+      "id": "yusulga-gyeonggi",
+      "name": "유술가들 — 경기도 유도 대회",
+      "url": "https://yusulga.com/tournaments/region/%EA%B2%BD%EA%B8%B0/judo",
+      "status": "ok",
+      "count": 8,
+      "fetchedAt": "2026-12-18T17:55:16.975Z",
+      "note": "다가오는 0건 · 최근 지난 대회 8건 상세 확인 (경기도 시·군 대회만)"
+    },
+    {
+      "id": "yusulga-all",
+      "name": "유술가들 — 전국 유도 대회",
+      "url": "https://yusulga.com/tournaments?sport=JUDO",
+      "status": "ok",
+      "count": 1,
+      "fetchedAt": "2026-12-18T17:55:17.352Z",
+      "note": "다가오는 대회 1건 중 경기도 제외 1건 상세 확인"
+    },
+    {
+      "id": "judowang-gyeonggi",
+      "name": "유도왕닷컴 — 경기도 대회 정리",
+      "url": "https://judowang.com/category/judo-calendar/",
+      "status": "ok",
+      "count": 2,
+      "fetchedAt": "2026-12-18T17:55:19.006Z",
+      "note": "WP REST 경기일정 글 22건 중 경기도 유도대회 2건 파싱"
+    },
+    {
+      "id": "ijf-competitions",
+      "name": "IJF 대회 캘린더 (공식 API)",
+      "url": "https://ijf.org/events",
+      "status": "ok",
+      "count": 24,
+      "fetchedAt": "2026-12-18T17:55:19.111Z",
+      "note": "API 전체 2137건 중 예정 133건 → 주요 국제대회 24건 선별"
+    },
+    {
+      "id": "ijf-rules-watch",
+      "name": "IJF 규칙 관련 공지 감시",
+      "url": "https://ijf.org/news",
+      "status": "ok",
+      "count": 0,
+      "fetchedAt": "2026-12-18T17:55:19.162Z",
+      "note": "최신 기사 50건 확인 — 새 규칙 개정 공지 없음 (2026 시즌 규칙 v21.01.2026 기준 유지)"
+    },
+    {
+      "id": "ggsports",
+      "name": "경기도체육회 (주간일정·종목단체)",
+      "url": "https://ggsports.or.kr/gg_sports_notice/notice_weeklyreport",
+      "status": "ok",
+      "count": 0,
+      "fetchedAt": "2026-12-18T17:55:20.361Z",
+      "note": "종목단체에 경기도유도회 등재 확인 · 주간일정 게시물은 2026.3.16 기준으로 최신이며 유도 일정 없음 (대회 일정 데이터로는 미사용)"
+    },
+    {
+      "id": "suwonjudo",
+      "name": "수원시유도회 공지사항",
+      "url": "http://suwonjudo.co.kr/36",
+      "status": "ok",
+      "count": 10,
+      "fetchedAt": "2026-12-18T17:55:21.128Z",
+      "note": "공지 10건 확인 · 2026 하반기~2027 상반기 일정 공지에 2027년 1월 중 선발 전지훈련만 있고 확정 대회 일정 없음"
+    }
+  ],
+  "ruleWatch": {
+    "checkedAt": "2026-12-18T17:55:19.162Z",
+    "status": "ok",
+    "items": []
+  },
+  "linkChecks": {
+    "checkedAt": "2026-12-18T17:55:22.481Z",
+    "total": 17,
+    "ok": 17,
+    "failed": []
+  },
+  "totals": {
+    "events": 37,
+    "gyeonggi": 10,
+    "national": 27,
+    "international": 24,
+    "upcoming": 27,
+    "past": 10
+  }
+}

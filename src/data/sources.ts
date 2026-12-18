@@ -24,6 +24,50 @@ export const OFFICIAL_SOURCES: SourceGroup[] = [
     links: [
       { label: '공지사항', url: KJA_NOTICE_LIST },
       { label: '대회 일정', url: KJA_MATCH_LIST },
+      { label: '국내대회 일정 페이지', url: 'http://judo.sports.or.kr/Match/Country/schedule.asp' },
+    ],
+  },
+  {
+    id: 'yusulga',
+    organization: '유술가들',
+    role: '경기도·시군 유도 대회 일정 (지난 대회 포함)',
+    links: [
+      {
+        label: '경기도 유도 대회 일정',
+        url: 'https://yusulga.com/tournaments/region/%EA%B2%BD%EA%B8%B0/judo',
+      },
+      { label: '전국 유도 대회 일정', url: 'https://yusulga.com/tournaments?sport=JUDO' },
+    ],
+  },
+  {
+    id: 'judowang',
+    organization: '유도왕닷컴',
+    role: '경기도 대회 일정·변경 정리 (스포츠다이어리 연결)',
+    links: [
+      { label: '경기일정', url: 'https://judowang.com/category/judo-calendar/' },
+      {
+        label: '2026 경기도지사배 유도대회',
+        url: 'https://judowang.com/gyeonggi-governor-cup-judo-2026-schedule/',
+      },
+      {
+        label: '제50회 추계 경기도회장배 유도대회',
+        url: 'https://judowang.com/gyeonggi-autumn-president-cup-judo-2026-schedule/',
+      },
+    ],
+  },
+  {
+    id: 'suwonjudo',
+    organization: '수원시유도회',
+    role: '수원시 대회 공지·연간 주요 일정',
+    links: [{ label: '공지사항', url: 'http://suwonjudo.co.kr/36' }],
+  },
+  {
+    id: 'ggsports',
+    organization: '경기도체육회',
+    role: '종목단체(경기도유도회) 확인·주간일정',
+    links: [
+      { label: '종목단체 현황', url: 'https://ggsports.or.kr/gg_sports_group/sports_games/groups-status' },
+      { label: '주간일정', url: 'https://ggsports.or.kr/gg_sports_notice/notice_weeklyreport' },
     ],
   },
   {
@@ -32,6 +76,7 @@ export const OFFICIAL_SOURCES: SourceGroup[] = [
     role: '국제 대회 캘린더·경기규칙 원문',
     links: [
       { label: '공식 홈페이지', url: 'https://ijf.org/' },
+      { label: '대회 캘린더', url: 'https://ijf.org/events' },
       {
         label: 'Judo Presents the New Rules (2024-12-13)',
         url: 'https://ijf.org/news/judo-presents-the-new-rules',

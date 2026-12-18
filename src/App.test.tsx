@@ -58,7 +58,7 @@ describe('<App />', () => {
     expect(window.location.search).not.toContain('dojo=');
   });
 
-  it('첫 화면에 다가오는 대회 히어로와 전체 일정 25개를 보여준다', () => {
+  it('첫 화면에 다가오는 대회 히어로와 전체 일정(기본+자동수집+경기도)을 보여준다', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { level: 1, name: '유도 대회 일정' })).toBeTruthy();
@@ -66,33 +66,48 @@ describe('<App />', () => {
     expect(within(hero).getByText('다가오는 대회')).toBeTruthy();
     expect(within(hero).getByText('D-DAY')).toBeTruthy();
     expect(within(hero).getByText(/2026 두샨베 세계마스터스/)).toBeTruthy();
-    expect(screen.getAllByTestId('event-card')).toHaveLength(25);
+    expect(EVENTS.length).toBeGreaterThanOrEqual(39);
+    expect(screen.getAllByTestId('event-card')).toHaveLength(EVENTS.length);
     expect(screen.getByText(/2027 동트는 동해 생활체육전국유도대회/)).toBeTruthy();
+    // 경기도·시군 지난 대회도 '최근에 열린 대회'로 함께 보인다
+    expect(screen.getByTestId('past-section')).toBeTruthy();
+    expect(screen.getByText(/2026 수원특례시장배 유도대회/)).toBeTruthy();
   });
 
-  it('분류 필터(국내·국제·생활체육)가 목록을 걸러낸다', async () => {
+  it('분류 필터(전체·전국·국제·경기도·시군·생활체육)가 목록을 걸러낸다', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     const filters = screen.getByRole('group', { name: '대회 분류 필터' });
-    await user.click(within(filters).getByRole('button', { name: /^국제/ }));
+    const national = EVENTS.filter((e) => (e.scope ?? 'national') === 'national');
+    const gyeonggi = EVENTS.filter((e) => e.scope === 'gyeonggi');
+    const lifestyle = EVENTS.filter((e) => e.category === 'lifestyle');
+    expect(gyeonggi.length).toBeGreaterThanOrEqual(10);
+
+    await user.click(within(filters).getByRole('button', { name: /^전국·국제/ }));
     let cards = screen.getAllByTestId('event-card');
-    expect(cards).toHaveLength(19);
-    expect(cards.every((c) => c.getAttribute('data-category') === 'international')).toBe(true);
+    expect(cards).toHaveLength(national.length);
+    expect(cards.every((c) => c.getAttribute('data-scope') === 'national')).toBe(true);
+
+    await user.click(within(filters).getByRole('button', { name: /^경기도·시군/ }));
+    cards = screen.getAllByTestId('event-card');
+    expect(cards).toHaveLength(gyeonggi.length);
+    expect(cards.every((c) => c.getAttribute('data-scope') === 'gyeonggi')).toBe(true);
+    expect(screen.getByTestId('gyeonggi-hint')).toBeTruthy();
+    expect(screen.getByTestId('past-section')).toBeTruthy();
+    expect(screen.getAllByText('경기도·시군').length).toBeGreaterThanOrEqual(gyeonggi.length);
+    expect(screen.getByText(/2026년 제2회 성남시장배 유도대회/)).toBeTruthy();
+    expect(screen.getByText(/2026 경기도지사배 유도대회/)).toBeTruthy();
+    expect(screen.getByText(/제50회 추계 경기도회장배 유도대회/)).toBeTruthy();
+    expect(screen.getAllByText(/생활체육부/).length).toBeGreaterThanOrEqual(1);
 
     await user.click(within(filters).getByRole('button', { name: /^생활체육/ }));
     cards = screen.getAllByTestId('event-card');
-    expect(cards).toHaveLength(5);
+    expect(cards).toHaveLength(lifestyle.length);
     expect(cards.every((c) => c.getAttribute('data-category') === 'lifestyle')).toBe(true);
 
-    await user.click(within(filters).getByRole('button', { name: /^국내/ }));
-    cards = screen.getAllByTestId('event-card');
-    expect(cards).toHaveLength(1);
-    expect(screen.getByText(/2027 회장기전국유도대회/)).toBeTruthy();
-    expect(screen.getAllByText('일정 미정').length).toBeGreaterThanOrEqual(1);
-
     await user.click(within(filters).getByRole('button', { name: /^전체/ }));
-    expect(screen.getAllByTestId('event-card')).toHaveLength(25);
+    expect(screen.getAllByTestId('event-card')).toHaveLength(EVENTS.length);
   });
 
   it('대회 일정 검색이 대회명·장소·도시로 걸러내고 검색어를 지우면 되돌아온다', async () => {
@@ -114,7 +129,7 @@ describe('<App />', () => {
     const empty = screen.getByTestId('schedule-empty');
     expect(empty).toBeTruthy();
     await user.click(within(empty).getByRole('button', { name: '검색어 지우기' }));
-    expect(screen.getAllByTestId('event-card')).toHaveLength(25);
+    expect(screen.getAllByTestId('event-card')).toHaveLength(EVENTS.length);
     expect(screen.getByTestId('hero-card')).toBeTruthy();
   });
 
@@ -129,7 +144,7 @@ describe('<App />', () => {
     expect(screen.getAllByTestId('event-card')).toHaveLength(grandSlam);
 
     await user.click(chips.getByRole('button', { name: '그랜드슬램' }));
-    expect(screen.getAllByTestId('event-card')).toHaveLength(25);
+    expect(screen.getAllByTestId('event-card')).toHaveLength(EVENTS.length);
   });
 
   it('탭을 바꾸면 replaceState만 쓰고 pushState로 뒤로가기 기록을 쌓지 않는다', async () => {
@@ -483,7 +498,7 @@ describe('<App />', () => {
     await user.click(screen.getByTestId('settings-open-gift'));
     const dialog = screen.getByRole('dialog', { name: '설정' });
     const sources = within(dialog).getByTestId('settings-sources');
-    for (const org of ['대한유도회', 'IJF (국제유도연맹)', 'British Judo', 'Judo Australia']) {
+    for (const org of ['대한유도회', '유술가들', '유도왕닷컴', '수원시유도회', '경기도체육회', 'IJF (국제유도연맹)', 'British Judo', 'Judo Australia']) {
       expect(within(sources).getByText(org)).toBeTruthy();
     }
     const links = within(sources).getAllByRole('link');
@@ -495,6 +510,14 @@ describe('<App />', () => {
     expect(within(dialog).getByTestId('settings-verified-at').textContent).toBe(
       '마지막 확인일 2026-12-18 (KST)',
     );
+    // 자동 수집 현황: 마지막 수집 시각·소스별 상태
+    expect(within(dialog).getByTestId('settings-last-synced').textContent).toContain('마지막 자동 수집');
+    expect(within(dialog).getByTestId('settings-last-synced').textContent).toContain('KST');
+    expect(within(dialog).getByTestId('settings-sync-summary').textContent).toMatch(/소스 \d+\/\d+ 정상/);
+    expect(within(dialog).getByTestId('sync-source-yusulga-gyeonggi')).toBeTruthy();
+    expect(within(dialog).getByTestId('sync-source-judowang-gyeonggi')).toBeTruthy();
+    expect(within(dialog).getByTestId('sync-source-ijf-competitions')).toBeTruthy();
+    expect(within(dialog).getByTestId('sync-source-kja-schedule')).toBeTruthy();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();

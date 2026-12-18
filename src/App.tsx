@@ -25,7 +25,8 @@ import {
   type ResolvedTheme,
   type ThemeSetting,
 } from './lib/theme';
-import { VERIFIED_AT } from './data/events';
+import { SYNCED_AT, VERIFIED_AT } from './data/events';
+import { LAST_SYNC_LABEL } from './data/sync';
 import {
   applyFontSize,
   readFontSize,
@@ -189,7 +190,10 @@ export default function App() {
           </span>
         </p>
         <p>박달 저스트유도짐 · 대한유도회·IJF 공식 자료 기반</p>
-        <p>자료 확인일 {VERIFIED_AT} (KST) · 일정과 규칙은 주최 측 공지에 따라 바뀔 수 있습니다.</p>
+        <p>
+          자료 확인일 {VERIFIED_AT} (KST) · 자동 수집 {SYNCED_AT} ({LAST_SYNC_LABEL}) · 일정과 규칙은 주최 측 공지에 따라
+          바뀔 수 있습니다.
+        </p>
       </footer>
 
       <InstallGuideSheet install={install} />

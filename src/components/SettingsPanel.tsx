@@ -9,6 +9,7 @@ import {
 } from '../lib/fontSize';
 import type { ThemeSetting } from '../lib/theme';
 import { DATA_VERIFIED_AT, OFFICIAL_SOURCES } from '../data/sources';
+import { LAST_SYNC_LABEL, SYNC_META, countOkSources, sourceStatusLabel } from '../data/sync';
 import { CloseIcon, ExternalIcon, SettingsIcon } from './Icons';
 import { JustJudoEmblem } from './Brand';
 
@@ -249,6 +250,47 @@ export function SettingsPanel({
               대회 일정과 규칙 변경은 아래 공식 자료를 기준으로 정리했습니다. 신청·지도 전에 원문을
               확인하세요.
             </p>
+
+            <div className="sync-status" data-testid="sync-status">
+              <div className="sync-status-head">
+                <h4 className="sync-status-title">자동 수집 현황</h4>
+                <span className="sync-last" data-testid="settings-last-synced">
+                  마지막 자동 수집 {LAST_SYNC_LABEL}
+                </span>
+              </div>
+              <p className="sync-summary" data-testid="settings-sync-summary">
+                소스 {countOkSources(SYNC_META.sources).ok}/{SYNC_META.sources.length} 정상 · 수집 일정{' '}
+                {SYNC_META.totals?.events ?? 0}건 (경기도 {SYNC_META.totals?.gyeonggi ?? 0} · 예정{' '}
+                {SYNC_META.totals?.upcoming ?? 0})
+                {SYNC_META.linkChecks
+                  ? ` · 공식 출처 링크 ${SYNC_META.linkChecks.ok}/${SYNC_META.linkChecks.total} 정상`
+                  : ''}
+              </p>
+              <ul className="sync-sources" data-testid="sync-sources">
+                {SYNC_META.sources.map((src) => (
+                  <li
+                    key={src.id}
+                    className={`sync-source sync-source-${src.status}`}
+                    data-testid={`sync-source-${src.id}`}
+                  >
+                    <span className="sync-dot" aria-hidden="true" />
+                    <div className="sync-source-main">
+                      <div className="sync-source-top">
+                        <strong>{src.name}</strong>
+                        <span className={`sync-badge sync-badge-${src.status}`}>
+                          {sourceStatusLabel(src.status)}
+                        </span>
+                        <span className="sync-count">{src.count}건</span>
+                      </div>
+                      <p className="sync-note">{src.note}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="settings-hint">
+                매일 자동으로 다시 수집하며, 일시적으로 실패한 소스는 직전에 검증된 데이터를 그대로 유지합니다.
+              </p>
+            </div>
             <ul className="settings-sources" data-testid="settings-sources">
               {OFFICIAL_SOURCES.map((group) => (
                 <li key={group.id} className="settings-source-group" data-testid={`source-${group.id}`}>
@@ -270,7 +312,8 @@ export function SettingsPanel({
               ))}
             </ul>
             <p className="settings-hint">
-              자료 확인일은 {DATA_VERIFIED_AT} 이며, 일정·규칙은 주최 측 공지에 따라 바뀔 수 있습니다.
+              자료 확인일은 {DATA_VERIFIED_AT} 이며, 자동 수집으로 새 일정이 추가·갱신됩니다. 일정·규칙은 주최 측
+              공지에 따라 바뀔 수 있습니다.
             </p>
           </section>
         </div>

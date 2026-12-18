@@ -2738,3 +2738,202 @@ input {
     margin-bottom: 1rem;
   }
 }
+
+/* ── v5: 경기도·시군 뱃지 · 지난 대회 · 자동 수집 현황 ─────────────── */
+.scope-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.12rem 0.5rem;
+  border-radius: 7px;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--primary-strong);
+  border: 1px solid color-mix(in srgb, var(--primary) 38%, transparent);
+}
+
+.scope-hint {
+  margin: 0 0 0.4rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.past-section {
+  margin-top: 2rem;
+  padding-top: 1.1rem;
+  border-top: 2px dashed var(--line);
+}
+
+.past-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.past-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.past-count {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.month-group-past {
+  margin-top: 1rem;
+}
+
+.month-title-past {
+  font-size: 0.98rem;
+}
+
+.past-section .event-card {
+  opacity: 0.92;
+}
+
+/* 설정 패널 — 자동 수집 현황 */
+.sync-status {
+  margin-top: 0.8rem;
+  padding: 0.75rem 0.8rem;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.sync-status-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.sync-status-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.sync-last {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--primary-strong);
+}
+
+.sync-summary {
+  margin: 0.35rem 0 0.55rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.sync-sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sync-source {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--line);
+}
+
+.sync-source:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.sync-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.38rem;
+  border-radius: 50%;
+  background: #1f9d55;
+}
+
+.sync-source-degraded .sync-dot {
+  background: #d98b0d;
+}
+
+.sync-source-error .sync-dot {
+  background: #d64545;
+}
+
+.sync-source-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.sync-source-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+}
+
+.sync-source-top strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.sync-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.06rem 0.4rem;
+  border-radius: 999px;
+  background: #e7f5ec;
+  color: #14603a;
+}
+
+.sync-badge-degraded {
+  background: #fbf1d6;
+  color: #7a5706;
+}
+
+.sync-badge-error {
+  background: #fbe4e4;
+  color: #8f1d1d;
+}
+
+:root[data-theme='dark'] .sync-badge {
+  background: #10261b;
+  color: #8ce3b3;
+}
+
+:root[data-theme='dark'] .sync-badge-degraded {
+  background: #2b2410;
+  color: #f0cf74;
+}
+
+:root[data-theme='dark'] .sync-badge-error {
+  background: #3a1414;
+  color: #ffb4b4;
+}
+
+.sync-count {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sync-note {
+  margin: 0.15rem 0 0;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: var(--muted);
+}

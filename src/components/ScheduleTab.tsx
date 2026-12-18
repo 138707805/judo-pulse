@@ -4,26 +4,42 @@ import {
   EVENTS,
   KJA_MATCH_LIST,
   KJA_NOTICE_LIST,
+  SYNCED_AT,
   VERIFIED_AT,
 } from '../data/events';
-import type { EventCategory, JudoEvent } from '../types';
+import { LAST_SYNC_LABEL } from '../data/sync';
+import type { EventScope, JudoEvent } from '../types';
 import { formatEventDate, getDateBox, getDday, monthLabel, weekdayKo, type DdayInfo } from '../lib/dday';
 import { CloseIcon, ExternalIcon, SearchIcon } from './Icons';
 
-type Filter = 'all' | EventCategory;
+type Filter = 'all' | 'national' | 'gyeonggi' | 'lifestyle';
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: '전체' },
-  { id: 'domestic', label: '국내' },
-  { id: 'international', label: '국제' },
+  { id: 'national', label: '전국·국제' },
+  { id: 'gyeonggi', label: '경기도·시군' },
   { id: 'lifestyle', label: '생활체육' },
 ];
 
+/** 지난 대회는 최근 150일 이내만 '최근에 열린 대회'로 보여준다 */
+const PAST_WINDOW_DAYS = 150;
+
 /** 검색 빠른 예시 — 실제로 결과가 있는 키워드 */
-const SEARCH_SUGGESTIONS = ['그랜드슬램', '세계선수권', '부산', '생활체육'];
+const SEARCH_SUGGESTIONS = ['그랜드슬램', '세계선수권', '경기도', '부산', '생활체육'];
 
 interface ScheduleTabProps {
   today: string;
+}
+
+export function scopeOf(event: JudoEvent): EventScope {
+  return event.scope ?? 'national';
+}
+
+export function matchesScopeFilter(event: JudoEvent, filter: Filter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'national') return scopeOf(event) === 'national';
+  if (filter === 'gyeonggi') return scopeOf(event) === 'gyeonggi';
+  return event.category === 'lifestyle';
 }
 
 function DdayBadge({ info }: { info: DdayInfo }) {
@@ -40,12 +56,20 @@ function normalize(value: string): string {
   return value.toLowerCase().replace(/\s+/g, '');
 }
 
-/** 대회명·장소·도시(지역)·주최·성격·비고에서 검색어(공백으로 나눈 모든 단어)를 찾는다 */
+/** 대회명·장소·도시(지역)·주최·성격·참가 구분·비고에서 검색어(공백으로 나눈 모든 단어)를 찾는다 */
 export function matchesEventQuery(event: JudoEvent, query: string): boolean {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return true;
   const haystack = normalize(
-    [event.name, event.place, event.region ?? '', event.organizer, event.kind, event.note ?? ''].join(' '),
+    [
+      event.name,
+      event.place,
+      event.region ?? '',
+      event.organizer,
+      event.kind,
+      event.participation ?? '',
+      event.note ?? '',
+    ].join(' '),
   );
   return terms.every((t) => haystack.includes(normalize(t)));
 }
@@ -54,9 +78,16 @@ function EventCard({ event, today }: { event: JudoEvent; today: string }) {
   const info = getDday(event.start, event.end, today, event.tentative);
   const box = getDateBox(event.start, event.end, event.tentative);
   const dateText = formatEventDate(event.start, event.end, event.dateLabel);
+  const scope = scopeOf(event);
 
   return (
-    <article className="event-card" data-testid="event-card" data-category={event.category}>
+    <article
+      className="event-card"
+      data-testid="event-card"
+      data-category={event.category}
+      data-scope={scope}
+      data-state={info.state}
+    >
       <div className="event-date-box" aria-hidden="true">
         <span className="event-date-top">{box.top}</span>
         <span className={`event-date-main${box.main.length > 3 ? ' is-long' : ''}`}>{box.main}</span>
@@ -66,6 +97,7 @@ function EventCard({ event, today }: { event: JudoEvent; today: string }) {
       <div className="event-main">
         <div className="event-top">
           <span className={`cat-badge cat-${event.category}`}>{CATEGORY_LABEL[event.category]}</span>
+          {scope === 'gyeonggi' && <span className="scope-badge">경기도·시군</span>}
           <span className="event-kind">{event.kind}</span>
           <DdayBadge info={info} />
         </div>
@@ -85,6 +117,12 @@ function EventCard({ event, today }: { event: JudoEvent; today: string }) {
             <dt>장소</dt>
             <dd>{event.place}</dd>
           </div>
+          {event.participation && (
+            <div>
+              <dt>참가</dt>
+              <dd>{event.participation}</dd>
+            </div>
+          )}
           {event.deadline && (
             <div>
               <dt>접수</dt>
@@ -117,6 +155,24 @@ function EventCard({ event, today }: { event: JudoEvent; today: string }) {
   );
 }
 
+type ItemWithInfo = { event: JudoEvent; info: DdayInfo };
+
+function groupByMonth(items: ItemWithInfo[], descending = false) {
+  const map = new Map<string, ItemWithInfo[]>();
+  for (const item of items) {
+    const key = item.event.start.slice(0, 7);
+    const list = map.get(key);
+    if (list) list.push(item);
+    else map.set(key, [item]);
+  }
+  const entries = [...map.entries()].sort(([a], [b]) => (descending ? b.localeCompare(a) : a.localeCompare(b)));
+  return entries.map(([key, list]) => ({
+    key,
+    label: monthLabel(`${key}-01`),
+    items: descending ? [...list].reverse() : list,
+  }));
+}
+
 export function ScheduleTab({ today }: ScheduleTabProps) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
@@ -128,10 +184,13 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
 
   const withInfo = useMemo(
     () =>
-      sorted.map((event) => ({
-        event,
-        info: getDday(event.start, event.end, today, event.tentative),
-      })),
+      sorted
+        .map((event) => ({
+          event,
+          info: getDday(event.start, event.end, today, event.tentative),
+        }))
+        // 지난 대회는 최근 150일 이내만 표시한다
+        .filter((x) => x.info.state !== 'past' || (x.info.days ?? 0) <= PAST_WINDOW_DAYS),
     [sorted, today],
   );
 
@@ -142,13 +201,13 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
   );
 
   const counts = useMemo(() => {
-    const c: Record<Filter, number> = {
-      all: searched.length,
-      domestic: 0,
-      international: 0,
-      lifestyle: 0,
-    };
-    for (const x of searched) c[x.event.category] += 1;
+    const c: Record<Filter, number> = { all: 0, national: 0, gyeonggi: 0, lifestyle: 0 };
+    for (const x of searched) {
+      c.all += 1;
+      if (scopeOf(x.event) === 'national') c.national += 1;
+      if (scopeOf(x.event) === 'gyeonggi') c.gyeonggi += 1;
+      if (x.event.category === 'lifestyle') c.lifestyle += 1;
+    }
     return c;
   }, [searched]);
 
@@ -161,24 +220,21 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
   const next3 = upcoming[2];
 
   const visible = useMemo(
-    () => (filter === 'all' ? searched : searched.filter((x) => x.event.category === filter)),
+    () => searched.filter((x) => matchesScopeFilter(x.event, filter)),
     [searched, filter],
   );
 
-  const grouped = useMemo(() => {
-    const map = new Map<string, typeof withInfo>();
-    for (const item of visible) {
-      const key = item.event.start.slice(0, 7);
-      const list = map.get(key);
-      if (list) list.push(item);
-      else map.set(key, [item]);
-    }
-    return [...map.entries()].map(([key, items]) => ({
-      key,
-      label: monthLabel(`${key}-01`),
-      items,
-    }));
-  }, [visible]);
+  const upcomingVisible = useMemo(
+    () => visible.filter((x) => x.info.state !== 'past').sort((a, b) => byStart(a.event, b.event)),
+    [visible],
+  );
+  const pastVisible = useMemo(
+    () => visible.filter((x) => x.info.state === 'past').sort((a, b) => byStart(b.event, a.event)),
+    [visible],
+  );
+
+  const upcomingGroups = useMemo(() => groupByMonth(upcomingVisible), [upcomingVisible]);
+  const pastGroups = useMemo(() => groupByMonth(pastVisible, true), [pastVisible]);
 
   return (
     <section className="tab-panel" aria-labelledby="schedule-title">
@@ -190,7 +246,7 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
           유도 대회 일정
         </h1>
         <p className="page-desc">
-          대한유도회·IJF 공식 자료에서 확인한 다가오는 대회예요. 대회명·장소·도시로 찾아보세요.
+          대한유도회·IJF·경기도 각 시·군 유도회 자료에서 확인한 대회예요. 대회명·장소·도시로 찾아보세요.
         </p>
       </div>
 
@@ -202,7 +258,7 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
             type="search"
             className="search-input"
             aria-label="대회 검색"
-            placeholder="대회명·장소·도시 검색 (예: 부산)"
+            placeholder="대회명·장소·도시 검색 (예: 부산, 수원)"
             value={query}
             autoComplete="off"
             enterKeyHint="search"
@@ -258,6 +314,7 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
               <ExternalIcon size={16} />
             </a>
             <span className={`cat-badge cat-${next.event.category}`}>{CATEGORY_LABEL[next.event.category]}</span>
+            {scopeOf(next.event) === 'gyeonggi' && <span className="scope-badge">경기도·시군</span>}
             <span className="hero-kind">{next.event.kind}</span>
           </div>
           {(next2 || next3) && (
@@ -301,6 +358,7 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
             type="button"
             className={`chip${filter === f.id ? ' is-active' : ''}`}
             aria-pressed={filter === f.id}
+            data-testid={`filter-${f.id}`}
             onClick={() => setFilter(f.id)}
           >
             {f.label}
@@ -309,8 +367,15 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
         ))}
       </div>
 
+      {filter === 'gyeonggi' && (
+        <p className="scope-hint" data-testid="gyeonggi-hint">
+          경기도시군 유도회·유도왕닷컴·유술가들에서 확인한 경기도 시·군 대회예요. 2027년 일정은 새로
+          올라오는 대로 매일 자동 반영됩니다.
+        </p>
+      )}
+
       <div className="event-list" aria-live="polite">
-        {grouped.map((g) => (
+        {upcomingGroups.map((g) => (
           <section key={g.key} className="month-group" aria-labelledby={`month-${g.key}`}>
             <h2 id={`month-${g.key}`} className="month-title">
               {g.label}
@@ -325,7 +390,34 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
             </div>
           </section>
         ))}
-        {grouped.length === 0 && (
+
+        {pastGroups.length > 0 && (
+          <section className="past-section" data-testid="past-section" aria-labelledby="past-title">
+            <div className="past-head">
+              <h2 id="past-title" className="past-title">
+                최근에 열린 대회
+              </h2>
+              <span className="past-count">종료 {pastVisible.length}개 · 최근 {PAST_WINDOW_DAYS}일</span>
+            </div>
+            {pastGroups.map((g) => (
+              <section key={g.key} className="month-group month-group-past" aria-labelledby={`past-month-${g.key}`}>
+                <h3 id={`past-month-${g.key}`} className="month-title month-title-past">
+                  {g.label}
+                  <span className="month-count">{g.items.length}개</span>
+                </h3>
+                <div className="month-items">
+                  {g.items.map(({ event }) => (
+                    <div key={event.id} id={`event-${event.id}`}>
+                      <EventCard event={event} today={today} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </section>
+        )}
+
+        {upcomingGroups.length === 0 && pastGroups.length === 0 && (
           <div className="empty" data-testid="schedule-empty">
             <p>
               {hasQuery
@@ -352,14 +444,23 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
           <li>
             국내 일정: 대한유도회 공지·대회 목록(
             <a href={KJA_NOTICE_LIST} target="_blank" rel="noreferrer noopener">공지</a>,{' '}
-            <a href={KJA_MATCH_LIST} target="_blank" rel="noreferrer noopener">대회 일정</a>), 시도유도회 공지, 유도왕닷컴·유술가들·부안군체육회 정리
+            <a href={KJA_MATCH_LIST} target="_blank" rel="noreferrer noopener">대회 일정</a>), 시도유도회 공지,
+            유도왕닷컴·유술가들·부안군체육회 정리
           </li>
-          <li>국제 일정: IJF 공식 캘린더(2026-10-06판 / 2027-10-26판)와 IJF 대회 페이지</li>
           <li>
-            대한유도회 <strong>2027년도 사업일정표는 아직 공지 전</strong>입니다(2026-12-18 확인). 현재 공지된 대회만
-            실었으며, 2027 회장기(국가대표 2차 선발전)는 월 단위 예정 일정입니다.
+            경기도·시군 일정: 유술가들 경기도 유도 대회(지난 대회 포함), 유도왕닷컴 경기일정(스포츠다이어리 연결),
+            수원시유도회 공지, 경기도체육회 종목단체 정보
           </li>
-          <li>자료 확인일: {VERIFIED_AT} (KST). 대회 일정·접수 기간은 변경될 수 있으니 신청 전 공식 공지를 확인하세요.</li>
+          <li>국제 일정: IJF 공식 대회 API·캘린더 PDF(2026-10-06판 / 2027-10-26판)와 IJF 대회 페이지</li>
+          <li>
+            대한유도회 <strong>2027년도 사업일정표는 아직 공지 전</strong>이고, 2027년 경기도 시·군 대회 일정도 아직
+            등록 전입니다({SYNCED_AT} 확인). 현재 공지된 대회만 실었으며, 2027 회장기(국가대표 2차 선발전)는 월 단위
+            예정 일정입니다.
+          </li>
+          <li>
+            자료 확인일: {VERIFIED_AT} (KST) · 자동 수집: {LAST_SYNC_LABEL}. 대회 일정·접수 기간은 변경될 수 있으니
+            신청 전 공식 공지를 확인하세요.
+          </li>
         </ul>
       </aside>
     </section>
