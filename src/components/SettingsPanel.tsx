@@ -8,6 +8,7 @@ import {
   type FontSizeLevel,
 } from '../lib/fontSize';
 import type { ThemeSetting } from '../lib/theme';
+import { EVENTS } from '../data/events';
 import { DATA_VERIFIED_AT, OFFICIAL_SOURCES } from '../data/sources';
 import { LAST_SYNC_LABEL, SYNC_META, countOkSources, sourceStatusLabel } from '../data/sync';
 import { CloseIcon, ExternalIcon, SettingsIcon } from './Icons';
@@ -259,9 +260,9 @@ export function SettingsPanel({
                 </span>
               </div>
               <p className="sync-summary" data-testid="settings-sync-summary">
-                소스 {countOkSources(SYNC_META.sources).ok}/{SYNC_META.sources.length} 정상 · 수집 일정{' '}
+                소스 {countOkSources(SYNC_META.sources).ok}/{SYNC_META.sources.length} 정상 · 자동 수집{' '}
                 {SYNC_META.totals?.events ?? 0}건 (경기도 {SYNC_META.totals?.gyeonggi ?? 0} · 예정{' '}
-                {SYNC_META.totals?.upcoming ?? 0})
+                {SYNC_META.totals?.upcoming ?? 0}) · 앱 일정 {EVENTS.length}건
                 {SYNC_META.linkChecks
                   ? ` · 공식 출처 링크 ${SYNC_META.linkChecks.ok}/${SYNC_META.linkChecks.total} 정상`
                   : ''}
