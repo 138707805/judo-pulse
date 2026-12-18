@@ -1,16 +1,19 @@
 import type { ResolvedTheme } from '../lib/theme';
 import type { GiftProfile } from '../lib/share';
 import { ribbonText } from '../lib/share';
-import { MoonIcon, SunIcon } from './Icons';
+import { DownloadIcon, MoonIcon, SunIcon } from './Icons';
 import { JustJudoEmblem } from './Brand';
 
 interface HeaderProps {
   profile: GiftProfile;
   resolvedTheme: ResolvedTheme;
   onToggleTheme: () => void;
+  /** beforeinstallprompt 를 받은 경우 헤더에서 바로 원터치 설치 */
+  canInstall?: boolean;
+  onInstall?: () => void;
 }
 
-export function Header({ profile, resolvedTheme, onToggleTheme }: HeaderProps) {
+export function Header({ profile, resolvedTheme, onToggleTheme, canInstall = false, onInstall }: HeaderProps) {
   const ribbon = ribbonText(profile);
   const isDark = resolvedTheme === 'dark';
 
@@ -26,15 +29,23 @@ export function Header({ profile, resolvedTheme, onToggleTheme }: HeaderProps) {
             <p className="brand-sub">JUST JUDO NEWS</p>
           </div>
         </div>
-        <button
-          type="button"
-          className="icon-btn theme-toggle"
-          onClick={onToggleTheme}
-          aria-label={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
-          title={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
-        >
-          {isDark ? <SunIcon size={21} /> : <MoonIcon size={21} />}
-        </button>
+        <div className="header-actions">
+          {canInstall && (
+            <button type="button" className="install-head-btn" onClick={onInstall} aria-label="앱으로 설치">
+              <DownloadIcon size={18} />
+              <span>앱으로 설치</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="icon-btn theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
+            title={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
+          >
+            {isDark ? <SunIcon size={21} /> : <MoonIcon size={21} />}
+          </button>
+        </div>
       </div>
 
       {ribbon && (

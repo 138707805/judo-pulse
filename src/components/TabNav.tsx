@@ -1,5 +1,5 @@
 import type { TabId } from '../types';
-import { CalendarIcon, GiftIcon, RulesIcon } from './Icons';
+import { CalendarIcon, RulesIcon, ShareIcon } from './Icons';
 
 interface TabNavProps {
   active: TabId;
@@ -9,13 +9,13 @@ interface TabNavProps {
 export const TABS: { id: TabId; label: string }[] = [
   { id: 'schedule', label: '대회 일정' },
   { id: 'rules', label: '규칙 변경' },
-  { id: 'gift', label: '선물 설정' },
+  { id: 'gift', label: '공유·설치' },
 ];
 
 function TabIcon({ id }: { id: TabId }) {
   if (id === 'schedule') return <CalendarIcon size={22} />;
   if (id === 'rules') return <RulesIcon size={22} />;
-  return <GiftIcon size={22} />;
+  return <ShareIcon size={22} />;
 }
 
 export function TabNav({ active, onChange }: TabNavProps) {

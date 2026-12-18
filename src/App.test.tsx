@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { EVENTS } from './data/events';
+import { RULES } from './data/rules';
+import { matchesEventQuery } from './components/ScheduleTab';
+import { matchesRuleQuery } from './components/RulesTab';
+import { INSTALL_DISMISS_KEY, type BeforeInstallPromptEvent } from './lib/install';
 
 vi.mock('qrcode', () => ({
   default: {
@@ -13,12 +18,25 @@ function setUrl(path: string) {
   window.history.replaceState({}, '', path);
 }
 
+function makeBeforeInstallPrompt() {
+  const event = new Event('beforeinstallprompt') as BeforeInstallPromptEvent;
+  Object.defineProperty(event, 'prompt', { value: vi.fn(async () => undefined) });
+  Object.defineProperty(event, 'userChoice', {
+    value: Promise.resolve({ outcome: 'accepted' as const, platform: 'web' }),
+  });
+  Object.defineProperty(event, 'platforms', { value: ['web'] });
+  return event;
+}
+
 describe('<App />', () => {
+  const originalUA = navigator.userAgent;
+
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-18T03:00:00Z')); // KST 2026-12-18 12:00
     localStorage.clear();
     setUrl('/');
+    Object.defineProperty(navigator, 'userAgent', { value: originalUA, configurable: true });
   });
 
   afterEach(() => {
@@ -26,11 +44,14 @@ describe('<App />', () => {
     vi.restoreAllMocks();
   });
 
-  it('첫 화면에 저스트 유도 뉴스 브랜드와 기본 도장 배지를 보여준다', () => {
+  it('첫 화면에 저스트 유도 뉴스 브랜드, 한 줄 앱 소개와 기본 도장 배지를 보여준다', () => {
     render(<App />);
 
     expect(screen.getAllByText('저스트 유도 뉴스').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('JUST JUDO NEWS').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByTestId('purpose-line').textContent).toBe(
+      '국내외 유도 대회 일정과 IJF 최신 개정 규칙을 한눈에',
+    );
     const ribbon = screen.getByRole('status', { name: '선물 배지' });
     expect(ribbon.textContent).toContain('박달 저스트유도짐 관장님께');
     // 기본 도장명은 주소창 파라미터를 더럽히지 않는다
@@ -53,23 +74,61 @@ describe('<App />', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: /^국제/ }));
+    const filters = screen.getByRole('group', { name: '대회 분류 필터' });
+    await user.click(within(filters).getByRole('button', { name: /^국제/ }));
     let cards = screen.getAllByTestId('event-card');
     expect(cards).toHaveLength(19);
     expect(cards.every((c) => c.getAttribute('data-category') === 'international')).toBe(true);
 
-    await user.click(screen.getByRole('button', { name: /^생활체육/ }));
+    await user.click(within(filters).getByRole('button', { name: /^생활체육/ }));
     cards = screen.getAllByTestId('event-card');
     expect(cards).toHaveLength(5);
     expect(cards.every((c) => c.getAttribute('data-category') === 'lifestyle')).toBe(true);
 
-    await user.click(screen.getByRole('button', { name: /^국내/ }));
+    await user.click(within(filters).getByRole('button', { name: /^국내/ }));
     cards = screen.getAllByTestId('event-card');
     expect(cards).toHaveLength(1);
     expect(screen.getByText(/2027 회장기전국유도대회/)).toBeTruthy();
     expect(screen.getAllByText('일정 미정').length).toBeGreaterThanOrEqual(1);
 
-    await user.click(screen.getByRole('button', { name: /^전체/ }));
+    await user.click(within(filters).getByRole('button', { name: /^전체/ }));
+    expect(screen.getAllByTestId('event-card')).toHaveLength(25);
+  });
+
+  it('대회 일정 검색이 대회명·장소·도시로 걸러내고 검색어를 지우면 되돌아온다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const search = screen.getByLabelText('대회 검색');
+    await user.type(search, '부산');
+    const expected = EVENTS.filter((e) => matchesEventQuery(e, '부산'));
+    expect(expected.length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByTestId('event-card')).toHaveLength(expected.length);
+    expect(screen.getByText(/2026 부산광역시 회장배 유도대회/)).toBeTruthy();
+    // 검색 중에는 다가오는 대회 히어로를 숨긴다
+    expect(screen.queryByTestId('hero-card')).toBeNull();
+    expect(screen.getByText(/‘부산’ 검색 결과/)).toBeTruthy();
+
+    await user.clear(search);
+    await user.type(search, '프랑스파리');
+    const empty = screen.getByTestId('schedule-empty');
+    expect(empty).toBeTruthy();
+    await user.click(within(empty).getByRole('button', { name: '검색어 지우기' }));
+    expect(screen.getAllByTestId('event-card')).toHaveLength(25);
+    expect(screen.getByTestId('hero-card')).toBeTruthy();
+  });
+
+  it('빠른 검색어 칩을 누르면 검색어가 채워지고 다시 누르면 해제된다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const chips = within(screen.getByLabelText('빠른 검색어'));
+    await user.click(chips.getByRole('button', { name: '그랜드슬램' }));
+    expect((screen.getByLabelText('대회 검색') as HTMLInputElement).value).toBe('그랜드슬램');
+    const grandSlam = EVENTS.filter((e) => matchesEventQuery(e, '그랜드슬램')).length;
+    expect(screen.getAllByTestId('event-card')).toHaveLength(grandSlam);
+
+    await user.click(chips.getByRole('button', { name: '그랜드슬램' }));
     expect(screen.getAllByTestId('event-card')).toHaveLength(25);
   });
 
@@ -86,7 +145,7 @@ describe('<App />', () => {
     expect(replaceSpy).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: '규칙 변경' }).getAttribute('aria-current')).toBe('page');
 
-    await user.click(screen.getByRole('button', { name: '선물 설정' }));
+    await user.click(screen.getByRole('button', { name: '공유·설치' }));
     expect(window.location.search).toContain('tab=gift');
     expect(pushSpy).not.toHaveBeenCalled();
 
@@ -95,39 +154,123 @@ describe('<App />', () => {
     expect(pushSpy).not.toHaveBeenCalled();
   });
 
-  it('규칙 변경 탭에서 기존 vs 변경 후 카드 22개와 분류 필터가 동작한다', async () => {
+  it('규칙 변경 탭: 핵심 Top 5와 22개 아코디언 카드가 있고 분류 필터가 동작한다', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: '규칙 변경' }));
     expect(screen.getAllByTestId('rule-card')).toHaveLength(22);
-    expect(screen.getByText('유효(Yuko) 점수 부활 — 세 번째 득점')).toBeTruthy();
-    expect(screen.getAllByText('기존').length).toBe(22);
-    expect(screen.getAllByText('변경 후').length).toBe(22);
-    expect(screen.getAllByText('도장 지도 포인트').length).toBe(22);
+    expect(screen.getAllByTestId('core-item')).toHaveLength(5);
+    const core = screen.getByTestId('core-summary');
+    expect(within(core).getByText('핵심 변경 Top 5')).toBeTruthy();
+    expect(within(core).getByText('유효(Yuko) 점수 부활 — 세 번째 득점')).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: /^골든스코어/ }));
+    // 기본은 접힌 상태 — 상세(기존/변경 후/지도 포인트)는 보이지 않는다
+    expect(screen.queryAllByText('기존')).toHaveLength(0);
+    expect(screen.queryAllByText('변경 후')).toHaveLength(0);
+    expect(screen.queryAllByText('도장 지도 포인트')).toHaveLength(0);
+    expect(screen.getAllByTestId('rule-card').every((c) => c.getAttribute('data-open') === 'false')).toBe(true);
+    // 접힌 카드에도 한 줄 핵심(변경 후 요약)은 보인다
+    expect(screen.getByText(/유효 부활\. 측면·근측면 착지/)).toBeTruthy();
+
+    const filters = screen.getByRole('group', { name: '규칙 분류 필터' });
+    await user.click(within(filters).getByRole('button', { name: /^골든스코어/ }));
     const golden = screen.getAllByTestId('rule-card');
     expect(golden).toHaveLength(2);
     expect(golden.every((c) => c.getAttribute('data-category') === 'golden')).toBe(true);
 
-    await user.click(screen.getByRole('button', { name: /^득점/ }));
+    await user.click(within(filters).getByRole('button', { name: /^득점/ }));
     expect(screen.getAllByTestId('rule-card')).toHaveLength(5);
 
-    await user.click(screen.getByRole('button', { name: /^잡기/ }));
+    await user.click(within(filters).getByRole('button', { name: /^잡기/ }));
     expect(screen.getAllByTestId('rule-card')).toHaveLength(5);
 
-    await user.click(screen.getByRole('button', { name: /^반칙·지도/ }));
+    await user.click(within(filters).getByRole('button', { name: /^반칙·지도/ }));
     expect(screen.getAllByTestId('rule-card')).toHaveLength(10);
+
+    await user.click(within(filters).getByRole('button', { name: /^전체/ }));
+    expect(screen.getAllByTestId('rule-card')).toHaveLength(22);
   });
 
-  it('선물 설정에서 입력하면 배지·공유 링크·QR 이 바로 바뀐다', async () => {
+  it('규칙 카드를 누르면 기존 vs 변경 후·도장 지도 포인트 상세가 펼쳐지고, 모두 펼치기/접기가 동작한다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '규칙 변경' }));
+
+    const firstCard = screen.getAllByTestId('rule-card')[0];
+    const toggle = within(firstCard).getByRole('button', { expanded: false });
+    await user.click(toggle);
+    expect(within(firstCard).getByRole('button', { expanded: true })).toBeTruthy();
+    expect(firstCard.getAttribute('data-open')).toBe('true');
+    expect(within(firstCard).getByText('기존')).toBeTruthy();
+    expect(within(firstCard).getByText('변경 후')).toBeTruthy();
+    expect(within(firstCard).getByText('도장 지도 포인트')).toBeTruthy();
+    expect(within(firstCard).getAllByRole('link').length).toBeGreaterThanOrEqual(1);
+
+    await user.click(within(firstCard).getByRole('button', { expanded: true }));
+    expect(firstCard.getAttribute('data-open')).toBe('false');
+    expect(within(firstCard).queryByText('기존')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: '모두 펼치기' }));
+    expect(screen.getAllByTestId('rule-card').every((c) => c.getAttribute('data-open') === 'true')).toBe(true);
+    expect(screen.getAllByText('기존')).toHaveLength(22);
+    expect(screen.getAllByText('변경 후')).toHaveLength(22);
+    expect(screen.getAllByText('도장 지도 포인트')).toHaveLength(22);
+
+    await user.click(screen.getByRole('button', { name: '모두 접기' }));
+    expect(screen.getAllByTestId('rule-card').every((c) => c.getAttribute('data-open') === 'false')).toBe(true);
+  });
+
+  it('규칙 검색과 인기 키워드 칩(유효·잡기·지도·골든스코어)이 동작하고, Top 5 를 누르면 해당 카드가 펼쳐진다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '규칙 변경' }));
+
+    const keywords = screen.getByRole('group', { name: '인기 검색어' });
+    for (const word of ['유효', '잡기', '지도', '골든스코어']) {
+      expect(within(keywords).getByRole('button', { name: word })).toBeTruthy();
+    }
+
+    await user.click(within(keywords).getByRole('button', { name: '골든스코어' }));
+    expect((screen.getByLabelText('규칙 검색') as HTMLInputElement).value).toBe('골든스코어');
+    expect(screen.getAllByTestId('rule-card')).toHaveLength(RULES.filter((r) => matchesRuleQuery(r, '골든스코어')).length);
+    expect(screen.getAllByTestId('rule-card').every((c) => c.getAttribute('data-category') === 'golden')).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: '검색어 지우기' }));
+    const search = screen.getByLabelText('규칙 검색');
+    await user.type(search, '유효');
+    const expected = RULES.filter((r) => matchesRuleQuery(r, '유효')).length;
+    expect(expected).toBeGreaterThan(0);
+    expect(expected).toBeLessThan(22);
+    expect(screen.getAllByTestId('rule-card')).toHaveLength(expected);
+
+    await user.clear(search);
+    expect(screen.getAllByTestId('rule-card')).toHaveLength(22);
+
+    // 핵심 Top 5 첫 항목 클릭 → 해당 카드가 펼쳐진다
+    const firstCore = screen.getAllByTestId('core-item')[0];
+    await user.click(firstCore);
+    const opened = screen.getAllByTestId('rule-card').find((c) => c.getAttribute('data-open') === 'true');
+    expect(opened).toBeTruthy();
+    expect(within(opened!).getByText('유효(Yuko) 점수 부활 — 세 번째 득점')).toBeTruthy();
+    expect(within(opened!).getByText('기존')).toBeTruthy();
+  });
+
+  it('공유·설치 탭: QR·링크가 먼저 보이고 배지 문구는 접힌 패널에서 바꾸면 배지·링크·QR 이 바로 바뀐다', async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 
     render(<App />);
-    await user.click(screen.getByRole('button', { name: '선물 설정' }));
+    await user.click(screen.getByRole('button', { name: '공유·설치' }));
+
+    expect(screen.getByRole('heading', { level: 1, name: '공유하고 설치하기' })).toBeTruthy();
+    expect(screen.getByTestId('share-card')).toBeTruthy();
+    expect(screen.getByTestId('install-card')).toBeTruthy();
+    // 배지 편집 패널은 기본이 접힘
+    const editor = screen.getByTestId('badge-editor') as HTMLDetailsElement;
+    expect(editor.open).toBe(false);
+    expect(screen.getByTestId('gift-preview-summary').textContent).toContain('TO. 박달 저스트유도짐 관장님께');
 
     await user.clear(screen.getByLabelText('도장 이름'));
     await user.type(screen.getByLabelText('도장 이름'), '한길유도관');
@@ -138,21 +281,23 @@ describe('<App />', () => {
     const ribbon = screen.getByRole('status', { name: '선물 배지' });
     expect(ribbon.textContent).toContain('한길유도관 김도현 관장님께');
     expect(ribbon.textContent).toContain('늘 감사합니다');
+    expect(screen.getByTestId('gift-preview-summary').textContent).toContain('TO. 한길유도관 김도현 관장님께');
 
-    const urlInput = screen.getByLabelText('선물 공유 링크') as HTMLInputElement;
+    const urlInput = screen.getByLabelText('공유 링크') as HTMLInputElement;
     const parsed = new URL(urlInput.value);
+    expect(parsed.origin).toBe(window.location.origin);
     expect(parsed.searchParams.get('dojo')).toBe('한길유도관');
     expect(parsed.searchParams.get('master')).toBe('김도현');
     expect(parsed.searchParams.get('msg')).toBe('늘 감사합니다');
 
     // QR 코드 생성
-    const qrImg = await screen.findByAltText('관장님께 보낼 선물 링크 QR 코드');
+    const qrImg = await screen.findByAltText('저스트 유도 뉴스 공유 링크 QR 코드');
     expect(qrImg.getAttribute('src')).toContain('data:image/png');
 
     // 복사 버튼
     await user.click(screen.getByRole('button', { name: '링크 복사' }));
     expect(writeText).toHaveBeenCalledWith(urlInput.value);
-    expect(await screen.findByText(/선물 링크를 복사했어요/)).toBeTruthy();
+    expect(await screen.findByText(/링크를 복사했어요/)).toBeTruthy();
 
     // localStorage 에 저장된다
     await waitFor(() => {
@@ -161,17 +306,17 @@ describe('<App />', () => {
     });
   });
 
-  it('공유 링크의 파라미터로 열면 배지와 탭이 적용된다', async () => {
+  it('공유 링크의 파라미터로 열면 배지와 탭이 적용된다 (tab=gift·tab=share 모두)', async () => {
     setUrl(
-      '/?tab=gift&dojo=%ED%95%9C%EA%B8%B8%EC%9C%A0%EB%8F%84%EA%B4%80&master=%EA%B9%80%EB%8F%84%ED%98%84&msg=%EA%B0%90%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4',
+      '/?tab=share&dojo=%ED%95%9C%EA%B8%B8%EC%9C%A0%EB%8F%84%EA%B4%80&master=%EA%B9%80%EB%8F%84%ED%98%84&msg=%EA%B0%90%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4',
     );
     render(<App />);
 
-    expect(screen.getByRole('heading', { level: 1, name: '관장님께 선물하기' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: '공유하고 설치하기' })).toBeTruthy();
     const ribbon = screen.getByRole('status', { name: '선물 배지' });
     expect(ribbon.textContent).toContain('한길유도관 김도현 관장님께');
     expect(ribbon.textContent).toContain('감사합니다');
-    await screen.findByAltText('관장님께 보낼 선물 링크 QR 코드');
+    await screen.findByAltText('저스트 유도 뉴스 공유 링크 QR 코드');
   });
 
   it('테마 버튼을 누르면 다크 모드로 바뀌고 저장된다', async () => {
@@ -185,5 +330,52 @@ describe('<App />', () => {
 
     await user.click(screen.getByRole('button', { name: '라이트 모드로 전환' }));
     expect(document.documentElement.dataset.theme).toBe('light');
+  });
+
+  it('설치 배너: beforeinstallprompt 를 받으면 원터치 "앱으로 설치" 버튼이 헤더와 배너에 나타나고 누르면 prompt 를 호출한다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 이벤트가 없을 때는 아이폰이 아니므로 2단계 안내를 여는 "설치 방법" 버튼이 보인다
+    expect(screen.getByTestId('install-banner')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '설치 방법' })).toBeTruthy();
+
+    const promptEvent = makeBeforeInstallPrompt();
+    act(() => {
+      window.dispatchEvent(promptEvent);
+    });
+
+    const installButtons = await screen.findAllByRole('button', { name: '앱으로 설치' });
+    expect(installButtons.length).toBeGreaterThanOrEqual(2); // 헤더 + 배너
+    await user.click(installButtons[0]);
+    expect(promptEvent.prompt).toHaveBeenCalledTimes(1);
+  });
+
+  it('설치 배너: iPhone Safari 에서는 "설치 방법" 을 누르면 2단계 안내 시트가 열리고 닫힌다', async () => {
+    Object.defineProperty(navigator, 'userAgent', {
+      value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
+      configurable: true,
+    });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: '설치 방법' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('홈 화면에 앱처럼 추가하기')).toBeTruthy();
+    expect(within(dialog).getByText(/하단 가운데의 공유 버튼/)).toBeTruthy();
+    expect(within(dialog).getAllByText(/홈 화면에 추가/).length).toBeGreaterThanOrEqual(2);
+    expect(dialog.querySelectorAll('.step-num').length).toBe(4); // iPhone 2단계 + Android 2단계
+
+    await user.click(within(dialog).getAllByRole('button', { name: '닫기' })[0]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('설치 배너 닫기를 누르면 다시 보이지 않고 localStorage 에 저장된다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: '설치 안내 닫기' }));
+    expect(screen.queryByTestId('install-banner')).toBeNull();
+    expect(localStorage.getItem(INSTALL_DISMISS_KEY)).toBe('1');
   });
 });

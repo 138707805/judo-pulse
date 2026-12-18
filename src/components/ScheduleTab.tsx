@@ -8,7 +8,7 @@ import {
 } from '../data/events';
 import type { EventCategory, JudoEvent } from '../types';
 import { formatEventDate, getDateBox, getDday, monthLabel, weekdayKo, type DdayInfo } from '../lib/dday';
-import { ExternalIcon } from './Icons';
+import { CloseIcon, ExternalIcon, SearchIcon } from './Icons';
 
 type Filter = 'all' | EventCategory;
 
@@ -18,6 +18,9 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'international', label: '국제' },
   { id: 'lifestyle', label: '생활체육' },
 ];
+
+/** 검색 빠른 예시 — 실제로 결과가 있는 키워드 */
+const SEARCH_SUGGESTIONS = ['그랜드슬램', '세계선수권', '부산', '생활체육'];
 
 interface ScheduleTabProps {
   today: string;
@@ -31,6 +34,20 @@ function byStart(a: JudoEvent, b: JudoEvent): number {
   const k = a.start.localeCompare(b.start);
   if (k !== 0) return k;
   return a.end.localeCompare(b.end);
+}
+
+function normalize(value: string): string {
+  return value.toLowerCase().replace(/\s+/g, '');
+}
+
+/** 대회명·장소·도시(지역)·주최·성격·비고에서 검색어(공백으로 나눈 모든 단어)를 찾는다 */
+export function matchesEventQuery(event: JudoEvent, query: string): boolean {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return true;
+  const haystack = normalize(
+    [event.name, event.place, event.region ?? '', event.organizer, event.kind, event.note ?? ''].join(' '),
+  );
+  return terms.every((t) => haystack.includes(normalize(t)));
 }
 
 function EventCard({ event, today }: { event: JudoEvent; today: string }) {
@@ -102,6 +119,10 @@ function EventCard({ event, today }: { event: JudoEvent; today: string }) {
 
 export function ScheduleTab({ today }: ScheduleTabProps) {
   const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
+
+  const trimmedQuery = query.trim();
+  const hasQuery = trimmedQuery.length > 0;
 
   const sorted = useMemo(() => [...EVENTS].sort(byStart), []);
 
@@ -114,11 +135,22 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
     [sorted, today],
   );
 
+  // 검색어로 먼저 거른 뒤, 분류 필터를 적용한다
+  const searched = useMemo(
+    () => (hasQuery ? withInfo.filter((x) => matchesEventQuery(x.event, trimmedQuery)) : withInfo),
+    [withInfo, hasQuery, trimmedQuery],
+  );
+
   const counts = useMemo(() => {
-    const c: Record<Filter, number> = { all: EVENTS.length, domestic: 0, international: 0, lifestyle: 0 };
-    for (const e of EVENTS) c[e.category] += 1;
+    const c: Record<Filter, number> = {
+      all: searched.length,
+      domestic: 0,
+      international: 0,
+      lifestyle: 0,
+    };
+    for (const x of searched) c[x.event.category] += 1;
     return c;
-  }, []);
+  }, [searched]);
 
   const upcoming = useMemo(
     () => withInfo.filter((x) => x.info.state !== 'past').sort((a, b) => byStart(a.event, b.event)),
@@ -129,9 +161,8 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
   const next3 = upcoming[2];
 
   const visible = useMemo(
-    () =>
-      filter === 'all' ? withInfo : withInfo.filter((x) => x.event.category === filter),
-    [withInfo, filter],
+    () => (filter === 'all' ? searched : searched.filter((x) => x.event.category === filter)),
+    [searched, filter],
   );
 
   const grouped = useMemo(() => {
@@ -152,15 +183,63 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
   return (
     <section className="tab-panel" aria-labelledby="schedule-title">
       <div className="page-head">
+        <p className="purpose-line" data-testid="purpose-line">
+          국내외 유도 대회 일정과 IJF 최신 개정 규칙을 한눈에
+        </p>
         <h1 id="schedule-title" className="page-title">
           유도 대회 일정
         </h1>
         <p className="page-desc">
-          대한유도회·IJF 공식 자료에서 확인한 다가오는 대회입니다. 모든 일정은 주최 측 사정으로 바뀔 수 있습니다.
+          대한유도회·IJF 공식 자료에서 확인한 다가오는 대회예요. 대회명·장소·도시로 찾아보세요.
         </p>
       </div>
 
-      {next && (
+      <div className="search-box" data-testid="schedule-search-box">
+        <div className="search-field">
+          <SearchIcon size={20} className="search-icon" />
+          <input
+            id="schedule-search"
+            type="search"
+            className="search-input"
+            aria-label="대회 검색"
+            placeholder="대회명·장소·도시 검색 (예: 부산)"
+            value={query}
+            autoComplete="off"
+            enterKeyHint="search"
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {hasQuery && (
+            <button
+              type="button"
+              className="search-clear"
+              aria-label="검색어 지우기"
+              onClick={() => setQuery('')}
+            >
+              <CloseIcon size={17} />
+            </button>
+          )}
+        </div>
+        <div className="search-suggestions" aria-label="빠른 검색어">
+          {SEARCH_SUGGESTIONS.map((word) => (
+            <button
+              key={word}
+              type="button"
+              className={`kw-chip${query === word ? ' is-active' : ''}`}
+              aria-pressed={query === word}
+              onClick={() => setQuery(query === word ? '' : word)}
+            >
+              {word}
+            </button>
+          ))}
+        </div>
+        {hasQuery && (
+          <p className="search-summary" role="status" aria-live="polite">
+            ‘{trimmedQuery}’ 검색 결과 {searched.length}개
+          </p>
+        )}
+      </div>
+
+      {!hasQuery && next && (
         <section className="hero-card" aria-labelledby="hero-title" data-testid="hero-card">
           <div className="hero-top">
             <span className="hero-kicker">다가오는 대회</span>
@@ -194,7 +273,7 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
                         setFilter('all');
                         requestAnimationFrame(() => {
                           const el = document.getElementById(`event-${x!.event.id}`);
-                          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                          el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
                         });
                       }}
                     >
@@ -246,7 +325,25 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
             </div>
           </section>
         ))}
-        {grouped.length === 0 && <p className="empty">해당 분류의 대회가 없습니다.</p>}
+        {grouped.length === 0 && (
+          <div className="empty" data-testid="schedule-empty">
+            <p>
+              {hasQuery
+                ? `‘${trimmedQuery}’와 일치하는 대회가 없습니다.`
+                : '해당 분류의 대회가 없습니다.'}
+            </p>
+            {hasQuery && (
+              <button type="button" className="btn btn-ghost" onClick={() => setQuery('')}>
+                검색어 지우기
+              </button>
+            )}
+            {!hasQuery && filter !== 'all' && (
+              <button type="button" className="btn btn-ghost" onClick={() => setFilter('all')}>
+                전체 보기
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <aside className="source-note">

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  APP_ORIGIN,
   DEFAULT_PROFILE,
+  DEFAULT_SHARE_BASE,
   MAX_LEN,
   buildShareUrl,
   mergeProfile,
   profileFromSearch,
   ribbonText,
   sanitizeProfile,
+  shareBaseUrl,
   withHonorific,
 } from './share';
 
@@ -57,6 +60,18 @@ describe('buildShareUrl', () => {
     const url = buildShareUrl('https://judo-pulse.pages.dev/', { dojo: '  ', master: '김도현', message: '' });
     expect(new URL(url).searchParams.has('dojo')).toBe(false);
     expect(new URL(url).searchParams.get('master')).toBe('김도현');
+  });
+
+  it('주소를 비우면 새 도메인(https://just-judo-news.pages.dev)을 쓴다', () => {
+    expect(APP_ORIGIN).toBe('https://just-judo-news.pages.dev');
+    expect(DEFAULT_SHARE_BASE).toBe('https://just-judo-news.pages.dev/');
+    const url = buildShareUrl(undefined, { dojo: '한길유도관', master: '김도현', message: '' });
+    expect(url.startsWith('https://just-judo-news.pages.dev/?')).toBe(true);
+    expect(new URL(url).searchParams.get('dojo')).toBe('한길유도관');
+  });
+
+  it('shareBaseUrl 은 window.location.origin 과 경로를 쓴다', () => {
+    expect(shareBaseUrl()).toBe(`${window.location.origin}${window.location.pathname}`);
   });
 });
 

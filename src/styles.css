@@ -642,16 +642,16 @@ input {
 .month-items {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.85rem;
 }
 
 .event-card {
   display: flex;
-  gap: 0.85rem;
+  gap: 0.9rem;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  padding: 0.9rem 0.95rem;
+  padding: 1rem 1.05rem;
   box-shadow: var(--shadow);
 }
 
@@ -822,20 +822,20 @@ input {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.6rem;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
 }
 
 .link-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: 36px;
-  padding: 0.2rem 0.62rem;
+  min-height: 44px;
+  padding: 0.2rem 0.8rem;
   border-radius: 999px;
   background: var(--primary-soft);
   color: var(--primary-strong);
-  font-size: 0.83rem;
+  font-size: 0.86rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -1469,8 +1469,8 @@ input {
   }
 
   .event-card {
-    gap: 0.65rem;
-    padding: 0.8rem;
+    gap: 0.7rem;
+    padding: 0.95rem 1rem;
   }
 
   .verified {
@@ -1540,5 +1540,801 @@ input {
 
   .event-card {
     padding: 1.05rem 1.1rem;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   v3 — 처음 보는 사람을 위한 UI/UX 개선
+   · 상단 앱 설치 배너 / 원터치 설치 버튼 / 2단계 설치 시트
+   · 한 줄 앱 소개, 검색창, 인기 검색어 칩
+   · 규칙 핵심 Top 5 + 아코디언 카드
+   · 공유·설치 탭(QR·링크·설치 우선, 배지 문구는 접기 패널)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 헤더 설치 버튼 ─────────────────────────────────────── */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.install-head-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0 0.65rem;
+  border-radius: 13px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.install-head-btn:hover {
+  background: var(--primary-strong);
+}
+
+[data-theme='dark'] .install-head-btn:hover {
+  background: #3260d0;
+}
+
+.install-head-btn:active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 359px) {
+  .install-head-btn span {
+    display: none;
+  }
+}
+
+/* ── 첫 화면 설치 배너 ──────────────────────────────────── */
+.install-banner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'icon text close'
+    'btn btn btn';
+  align-items: center;
+  gap: 0.55rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.75rem 0.75rem 0.85rem;
+  margin-bottom: 0.9rem;
+  box-shadow: var(--shadow);
+}
+
+.install-banner-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.install-banner-text {
+  grid-area: text;
+  min-width: 0;
+}
+
+.install-banner-title {
+  font-size: 0.93rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.install-banner-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.install-banner-btn {
+  grid-area: btn;
+  width: 100%;
+}
+
+.install-banner-close {
+  grid-area: close;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.install-banner-close:hover {
+  background: var(--surface-2);
+}
+
+/* ── 설치 안내 시트 (아이폰 사파리 등 2단계) ─────────────── */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(5 7 13 / 0.58);
+  padding: 0;
+}
+
+.install-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 22px 22px 0 0;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
+}
+
+.install-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.install-sheet-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.install-sheet-cta {
+  width: 100%;
+}
+
+.install-sheet-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  padding: 0.7rem 0.8rem;
+}
+
+.install-sheet-block.is-detected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.install-sheet-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.install-sheet-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.install-sheet-close {
+  width: 100%;
+}
+
+/* ── 한 줄 앱 소개 ─────────────────────────────────────── */
+.purpose-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+/* ── 검색창 · 인기 검색어 칩 ────────────────────────────── */
+.search-box {
+  margin-top: 0.25rem;
+}
+
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0.55rem 2.9rem 0.55rem 2.6rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.search-input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.search-clear {
+  position: absolute;
+  right: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.search-suggestions,
+.keyword-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.keyword-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 0.1rem;
+}
+
+.kw-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kw-chip:hover {
+  border-color: var(--line-strong);
+}
+
+.kw-chip.is-active {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.search-summary {
+  margin-top: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.empty .btn {
+  margin-top: 0.6rem;
+}
+
+/* ── 규칙: 핵심 변경 Top 5 ─────────────────────────────── */
+.core-card {
+  position: relative;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(47 111 224 / 0.32) 0%, transparent 55%),
+    linear-gradient(140deg, #05070d 0%, #0d1b45 58%, #16329e 100%);
+  color: #ffffff;
+  border: 1px solid rgb(232 194 90 / 0.3);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1rem 0.9rem;
+  box-shadow: 0 12px 28px rgb(10 16 40 / 0.28);
+}
+
+.core-title {
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+  line-height: 1.35;
+}
+
+.core-sub {
+  margin-top: 0.1rem;
+  font-size: 0.82rem;
+  opacity: 0.9;
+  line-height: 1.45;
+}
+
+.core-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.core-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 54px;
+  padding: 0.5rem 0.6rem;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.08);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.core-item:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.core-rank {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  color: #14110a;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.core-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.core-item-title {
+  font-size: 0.93rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.core-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.core-item-meta .rule-effective {
+  background: rgb(255 255 255 / 0.14);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.core-arrow {
+  flex-shrink: 0;
+  opacity: 0.8;
+  transform: rotate(-90deg);
+}
+
+/* ── 규칙: 검색 도구줄 + 아코디언 카드 ──────────────────── */
+.rules-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: -0.1rem 0 0.6rem;
+}
+
+.rules-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.text-btn {
+  border: 0;
+  background: transparent;
+  color: var(--primary-strong);
+  font-size: 0.82rem;
+  font-weight: 800;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  white-space: nowrap;
+}
+
+.rule-card {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.rule-card .rule-title {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: normal;
+  letter-spacing: 0;
+}
+
+.rule-toggle {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.95rem 1rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rule-toggle:hover {
+  background: var(--surface-2);
+}
+
+.rule-title-text {
+  font-size: 1.07rem;
+  font-weight: 800;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.rule-brief {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text);
+  opacity: 0.86;
+}
+
+.rule-more {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary-strong);
+}
+
+.rule-chevron {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+
+.rule-card.is-open .rule-chevron {
+  transform: rotate(180deg);
+}
+
+.rule-card.is-open .rule-toggle {
+  padding-bottom: 0.7rem;
+}
+
+.rule-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0 1rem;
+  padding: 0.8rem 0 1rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ── 규칙 타임라인: 접기/펼치기 ─────────────────────────── */
+.timeline-card {
+  padding: 0;
+}
+
+.timeline-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.8rem 1rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.timeline-summary::-webkit-details-marker {
+  display: none;
+}
+
+.timeline-summary .section-title {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.timeline-hint {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.timeline-chevron {
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+
+.timeline-card[open] .timeline-chevron {
+  transform: rotate(180deg);
+}
+
+.timeline-card .timeline {
+  padding: 0 1rem;
+}
+
+.timeline-card .timeline-note {
+  margin: 0.65rem 1rem 0;
+  padding-bottom: 0.9rem;
+}
+
+/* ── 공유·설치 탭 ──────────────────────────────────────── */
+.share-primary {
+  margin-top: 0;
+}
+
+.share-url-row {
+  margin-top: 0.75rem;
+}
+
+.qr-brand-line {
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--line);
+}
+
+.install-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1rem;
+  margin-top: 0.9rem;
+  box-shadow: var(--shadow);
+}
+
+.install-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.install-card-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.install-card-desc {
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.install-cta {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.install-steps {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.install-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.step-num {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+[data-theme='dark'] .step-num {
+  background: var(--primary-strong);
+  color: #101828;
+}
+
+.install-steps em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--primary-strong);
+}
+
+.install-sheet-block .install-steps {
+  margin-top: 0.2rem;
+}
+
+.install-more-btn {
+  margin-top: 0.45rem;
+  padding-left: 0;
+}
+
+/* ── 배지 문구 바꾸기(접기 패널) ────────────────────────── */
+.badge-editor {
+  margin-top: 0.9rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.badge-editor-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 56px;
+  padding: 0.85rem 1rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.badge-editor-summary::-webkit-details-marker {
+  display: none;
+}
+
+.badge-editor-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.badge-editor-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.badge-editor-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.badge-editor-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge-editor-chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+
+.badge-editor[open] .badge-editor-chevron {
+  transform: rotate(180deg);
+}
+
+.badge-editor-body {
+  padding: 0 1rem 1rem;
+}
+
+.badge-editor-hint {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.badge-editor .gift-preview {
+  margin-top: 0.7rem;
+}
+
+.badge-editor .form-card {
+  margin-top: 0.8rem;
+  box-shadow: none;
+  background: var(--surface);
+}
+
+/* ── 넓은 화면 보정 ────────────────────────────────────── */
+@media (min-width: 760px) {
+  .sheet-backdrop {
+    align-items: center;
+    padding: 1rem;
+  }
+
+  .install-sheet {
+    border-radius: 22px;
+  }
+
+  .install-banner {
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: 'icon text btn close';
+  }
+
+  .install-banner-btn {
+    width: auto;
+  }
+
+  .kw-chip {
+    min-height: 44px;
   }
 }

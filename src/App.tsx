@@ -4,6 +4,7 @@ import { TabNav } from './components/TabNav';
 import { ScheduleTab } from './components/ScheduleTab';
 import { RulesTab } from './components/RulesTab';
 import { GiftTab } from './components/GiftTab';
+import { InstallBanner, InstallGuideSheet, useInstallPrompt } from './components/InstallPrompt';
 import type { TabId } from './types';
 import { toKstDateString } from './lib/dday';
 import {
@@ -28,7 +29,9 @@ import { VERIFIED_AT } from './data/events';
 function readTabFromUrl(): TabId {
   if (typeof window === 'undefined') return 'schedule';
   const t = new URLSearchParams(window.location.search).get('tab');
-  if (t === 'rules' || t === 'gift' || t === 'schedule') return t;
+  if (t === 'rules' || t === 'schedule') return t;
+  // 'gift' 는 기존 공유 링크 호환용, 'share' 는 새 탭 이름(공유·설치)
+  if (t === 'gift' || t === 'share') return 'gift';
   return 'schedule';
 }
 
@@ -55,6 +58,7 @@ export default function App() {
   const [today] = useState<string>(() => toKstDateString(new Date()));
   const [themeSetting, setThemeSetting] = useState<ThemeSetting>(() => readTheme());
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(readTheme()));
+  const install = useInstallPrompt();
 
   // 테마 적용
   useEffect(() => {
@@ -102,6 +106,21 @@ export default function App() {
     if (next !== cur) window.history.replaceState(window.history.state, '', next);
   }, [tab, profile]);
 
+  // 탭을 바꿀 때는 화면 맨 위부터 보여준다 (처음 보는 사람이 중간부터 보지 않도록)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const id = window.requestAnimationFrame(() => {
+      const root = document.documentElement;
+      // html 에 scroll-behavior: smooth 가 걸려 있어도 즉시 맨 위로 올린다
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      root.scrollTop = 0;
+      document.body.scrollTop = 0;
+      root.style.scrollBehavior = prev;
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [tab]);
+
   const toggleTheme = () => {
     const next: ThemeSetting = resolvedTheme === 'dark' ? 'light' : 'dark';
     setThemeSetting(next);
@@ -113,13 +132,20 @@ export default function App() {
       <a className="skip-link" href="#main">
         본문으로 건너뛰기
       </a>
-      <Header profile={profile} resolvedTheme={resolvedTheme} onToggleTheme={toggleTheme} />
+      <Header
+        profile={profile}
+        resolvedTheme={resolvedTheme}
+        onToggleTheme={toggleTheme}
+        canInstall={install.canInstall}
+        onInstall={() => void install.promptInstall()}
+      />
       <TabNav active={tab} onChange={setTab} />
 
       <main id="main" className="main">
+        <InstallBanner install={install} />
         {tab === 'schedule' && <ScheduleTab today={today} />}
         {tab === 'rules' && <RulesTab />}
-        {tab === 'gift' && <GiftTab profile={profile} onChange={setProfile} />}
+        {tab === 'gift' && <GiftTab profile={profile} onChange={setProfile} install={install} />}
       </main>
 
       <footer className="site-footer">
@@ -132,6 +158,8 @@ export default function App() {
         <p>박달 저스트유도짐 · 대한유도회·IJF 공식 자료 기반</p>
         <p>자료 확인일 {VERIFIED_AT} (KST) · 일정과 규칙은 주최 측 공지에 따라 바뀔 수 있습니다.</p>
       </footer>
+
+      <InstallGuideSheet install={install} />
     </div>
   );
 }

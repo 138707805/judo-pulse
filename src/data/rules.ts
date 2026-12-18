@@ -54,6 +54,18 @@ export const RULE_TIMELINE: { date: string; text: string }[] = [
   { date: '2026.6', text: '울란바토르 그랜드슬램부터 LA 2028 올림픽까지 규정 고정' },
 ];
 
+/** 처음 보는 분을 위한 '핵심 변경 Top 5' — 표시 순서대로 */
+export const CORE_RULE_IDS: string[] = [
+  'yuko-return',
+  'head-use',
+  'grip-below-belt',
+  'grip-breaking-2026',
+  'time-wasting-2026',
+];
+
+/** 규칙 검색의 인기 키워드 칩 */
+export const POPULAR_RULE_KEYWORDS: string[] = ['유효', '잡기', '지도', '골든스코어', '머리', '벨트'];
+
 export const RULES: RuleChange[] = [
   // ───────────── 득점 ─────────────
   {

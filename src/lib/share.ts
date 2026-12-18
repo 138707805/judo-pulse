@@ -12,6 +12,16 @@ export const MAX_LEN = { dojo: 30, master: 20, message: 80 } as const;
 
 export const PROFILE_STORAGE_KEY = 'judo-pulse:profile';
 
+/** 운영 도메인 — window.location.origin 을 쓸 수 없을 때 공유 링크의 기본 주소 */
+export const APP_ORIGIN = 'https://just-judo-news.pages.dev';
+export const DEFAULT_SHARE_BASE = `${APP_ORIGIN}/`;
+
+/** 현재 페이지가 열린 주소(경로 포함)를 공유 기본 주소로 쓴다. 없으면 새 운영 도메인. */
+export function shareBaseUrl(): string {
+  if (typeof window === 'undefined') return DEFAULT_SHARE_BASE;
+  return `${window.location.origin}${window.location.pathname}`;
+}
+
 function clip(value: unknown, max: number): string {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
 }
@@ -49,9 +59,9 @@ export function mergeProfile(stored: Partial<GiftProfile>, fromUrl: Partial<Gift
   };
 }
 
-/** 도장·관장님·메시지를 담은 선물용 공유 URL */
-export function buildShareUrl(baseUrl: string, profile: GiftProfile): string {
-  const url = new URL(baseUrl);
+/** 도장·관장님·메시지를 담은 선물용 공유 URL (주소를 비우면 새 도메인 사용) */
+export function buildShareUrl(baseUrl: string | undefined | null, profile: GiftProfile): string {
+  const url = new URL(baseUrl || DEFAULT_SHARE_BASE);
   url.hash = '';
   url.searchParams.delete('tab');
   url.searchParams.delete('dojo');
