@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 186 44" width="744" height="176" fill="none" stroke="#111318" stroke-width="4" stroke-linecap="butt" stroke-linejoin="round" role="img" aria-label="Just Judo">
+  <g transform="translate(2 0)"><path d="M16 8 V30 A8 8 0 0 1 0 30"/></g>
+  <g transform="translate(24 0)"><path d="M2 19 V29 A7.5 7.5 0 0 0 17 29 M17 19 V40"/></g>
+  <g transform="translate(46 0)"><path d="M15 24 C15 21 12.5 19.5 9 19.5 C5 19.5 2.5 21.3 2.5 24 C2.5 26.7 5 27.7 9 28.5 C13 29.3 15.5 30.5 15.5 33.5 C15.5 36.8 12.5 39 8.5 39 C4.5 39 1.5 37.2 1.5 34"/></g>
+  <g transform="translate(64 0)"><path d="M6 8 V40 M1 19 H13"/></g>
+  <g transform="translate(94 0)"><path d="M16 8 V30 A8 8 0 0 1 0 30"/></g>
+  <g transform="translate(116 0)"><path d="M2 19 V29 A7.5 7.5 0 0 0 17 29 M17 19 V40"/></g>
+  <g transform="translate(138 0)"><circle cx="9" cy="29.5" r="8.5"/><path d="M17.5 8 V40"/></g>
+  <g transform="translate(160 0)"><circle cx="9" cy="29.5" r="8.5"/></g>
+</svg>

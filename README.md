@@ -1,10 +1,28 @@
-# 유도 펄스 (Judo Pulse) 🥋
+# 저스트 유도 뉴스 (JUST JUDO NEWS) 🥋
 
-**유도 대회 일정 & IJF 최신 규칙 변경 알리미** — 대한유도회·IJF 공식 자료를 바탕으로 만든 유도장 관장님 선물용 PWA 웹앱입니다.
+**유도 대회 일정 & IJF 최신 규칙 변경 알리미** — 안양 박달동 **박달 저스트유도짐(JUST JUDO)** 관장님께 선물하는 PWA 웹앱입니다.
+대한유도회·IJF 공식 자료를 바탕으로 만들었습니다.
 
 - 라이브: <https://judo-pulse.pages.dev>
 - 자료 확인일: **2026-12-18 (KST)**
-- 선물 링크 예: `https://judo-pulse.pages.dev/?dojo=한길유도관&master=김도현&msg=늘%20감사합니다`
+- 선물 링크 예: `https://judo-pulse.pages.dev/?dojo=박달%20저스트유도짐&master=김도현&msg=늘%20감사합니다`
+- 기본 도장 배지: `TO. 박달 저스트유도짐 관장님께` (도장 이름을 바꾸지 않아도 바로 표시)
+
+## 저스트유도짐 브랜드 반영
+
+박달 저스트유도짐의 실제 공개 자료에서 확인한 로고·색을 바탕으로 앱 전체 디자인을 맞췄습니다.
+
+- **엠블럼** — 인스타그램 `@justjudo_gym` 프로필 사진: 검은 바탕, 파란 타원 링, `JUST JUDO GYM` 링 문자,
+  흰 브러시 `J` + 외곽선 `UST` → `src/components/Brand.tsx`의 `JustJudoEmblem`, `public/favicon.svg`,
+  `public/brand/just-judo-emblem.svg`, PWA 아이콘
+- **워드마크** — 유튜브 `@JUSTJUDOGYM` 채널 아트/프로필과 도장 벽면 사인 `Just Judo`: 둥근 기하학 산세리프
+  모노라인 워드마크 → `JustJudoWordmark`, `public/brand/just-judo-wordmark.svg`
+- **색** — 파란 유도복과 엠블럼 링의 **코발트 블루** `#16329e` / `#2f6fe0`, 승급심사 현수막·조명의
+  **골드** `#e8c25a` / `#8a6408`, 검은 천장의 **잉크 블랙** `#07080b`, 밝은 벽면의 **아이보리** `#f4f0e7`
+- **분위기** — 히어로·선물 미리보기 카드는 검정→코발트 그라디언트에 금빛 포인트와 파란·금빛 원 링,
+  헤더의 선물 배지는 현수막처럼 검정 바탕 + 금빛 글자
+
+자세한 확인 근거와 제작 기준은 `deliverables/judo-app/JUST-JUDO-BRAND.md`를 참고하세요.
 
 ## 기능
 
@@ -22,9 +40,11 @@
 - 2024.12 발표 → 2025.2 시행 → 2026.1 SOR 개정 → 2026.6 울란바토르 GS부터 LA 2028까지 규정 고정 타임라인
 
 ### 3. 선물 설정 탭
-- **도장 이름 · 관장님 성함 · 한 줄 메시지**를 넣으면 앱 상단에 **전용 배지**(`TO. ○○유도관 ○○○ 관장님께`)가 표시됩니다.
-- 내용이 담긴 **공유 링크** 생성·복사, **QR 코드** 생성·PNG 저장
+- 기본값은 **박달 저스트유도짐** 관장님 배지입니다.
+- **도장 이름 · 관장님 성함 · 한 줄 메시지**를 바꾸면 앱 상단 배지(`TO. ○○유도관 ○○○ 관장님께`)와 링크·QR 코드가 바로 바뀝니다.
+- 내용이 담긴 **공유 링크** 생성·복사, **QR 코드** 생성·PNG 저장 (QR 카드 상단에 저스트 유도 뉴스·Just Judo 브랜딩)
 - 같은 내용이 URL 파라미터(`dojo`, `master`, `msg`)로 전달되어 링크 하나로 그대로 선물됩니다.
+- 기본 도장명(박달 저스트유도짐)은 주소창을 지저분하게 만들지 않도록 파라미터에서 생략됩니다.
 - 홈 화면에 추가하는 방법(iPhone Safari / Android Chrome) 안내
 
 ### 공통
@@ -32,12 +52,12 @@
 - **다크 / 라이트 모드**: 시스템 설정을 따르며 헤더 버튼으로 전환(저장됨)
 - **뒤로가기 히스토리 미누적**: 탭·파라미터 변경은 모두 `history.replaceState` 사용 (`pushState` 없음)
 - 반응형 (모바일 390px 우선, PC·태블릿 대응), 접근성(대비·44px 터치 영역·스킵 링크·aria 속성)
-- 외부 폰트·라이브러리 호출 없음 — QR 코드도 브라우저에서 직접 생성
+- 외부 폰트·라이브러리 호출 없음 — QR 코드도 브라우저에서 직접 생성, 로고·워드마크는 인라인 SVG
 
 ## 기술 스택
 
 - Vite 8 + React 19 + TypeScript 7
-- Vitest 5 + Testing Library (단위·컴포넌트 테스트 36개)
+- Vitest 5 + Testing Library (단위·컴포넌트 테스트 38개)
 - `qrcode` (QR 생성)
 - 배포: Cloudflare Pages (`judo-pulse.pages.dev`)
 
@@ -48,6 +68,7 @@ npm install
 npm run dev       # http://localhost:5173
 npm test          # 단위 테스트
 npm run build     # 타입 검사 + 프로덕션 빌드 (dist/)
+python3 scripts/make_icons.py   # PWA 아이콘 재생성 (PIL)
 ```
 
 ## 폴더 구조
@@ -56,6 +77,7 @@ npm run build     # 타입 검사 + 프로덕션 빌드 (dist/)
 src/
   App.tsx                  탭 상태·테마·선물 프로필·replaceState URL 동기화
   components/
+    Brand.tsx              저스트유도짐 엠블럼 · Just Judo 워드마크 SVG
     Header.tsx             브랜드·다크모드 버튼·선물 배지
     TabNav.tsx             하단(모바일)/상단(PC) 탭
     ScheduleTab.tsx        대회 일정 (히어로·필터·D-day·월별 목록)
@@ -66,13 +88,14 @@ src/
     rules.ts               규칙 변경 22개 + 타임라인 (출처 포함)
   lib/
     dday.ts                KST 날짜·D-day 계산
-    share.ts               선물 프로필·공유 URL
+    share.ts               선물 프로필 기본값·공유 URL
     theme.ts               테마 설정
 public/
   manifest.webmanifest     PWA 매니페스트
   sw.js                    서비스 워커
+  favicon.svg              저스트유도짐 엠블럼 파비콘
+  brand/                   저스트유도짐 엠블럼·워드마크 SVG
   icons/                   PWA 아이콘 (192/512/maskable/apple-touch)
-  favicon.svg
 scripts/make_icons.py      아이콘 생성 스크립트
 ```
 
@@ -90,5 +113,8 @@ scripts/make_icons.py      아이콘 생성 스크립트
 - IJF — *Judo Presents the New Rules* (2024-12-13), *New Rules: What to Remember* (2024-12-17), *Rules Confirmed Ahead of a New Season* (2026-01-06)
 - IJF Sport & Organisation Rules — Refereeing Rules v21.01.2026
 - British Judo — 2025 / 2026 Contest Rules 안내, Judo Australia — 2026 규칙 변경 설명 자료
+
+**브랜드 참고**
+- 인스타그램 `@justjudo_gym` (프로필 엠블럼·현장 사진), 유튜브 `@JUSTJUDOGYM` (채널 아트·프로필), 다짐 `da-gym` 박달 저스트유도짐 페이지 사진 (2026-12-18 확인)
 
 > 일정·규칙은 주최 측 사정으로 바뀔 수 있습니다. 참가 신청·지도 전에 각 대회 공식 공지와 IJF 최신 문서를 확인하세요.

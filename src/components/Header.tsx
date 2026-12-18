@@ -1,7 +1,8 @@
 import type { ResolvedTheme } from '../lib/theme';
 import type { GiftProfile } from '../lib/share';
 import { ribbonText } from '../lib/share';
-import { EnsoMark, MoonIcon, SunIcon } from './Icons';
+import { MoonIcon, SunIcon } from './Icons';
+import { JustJudoEmblem } from './Brand';
 
 interface HeaderProps {
   profile: GiftProfile;
@@ -18,11 +19,11 @@ export function Header({ profile, resolvedTheme, onToggleTheme }: HeaderProps) {
       <div className="header-inner">
         <div className="brand-block">
           <span className="brand-mark" aria-hidden="true">
-            <EnsoMark size={30} />
+            <JustJudoEmblem size={40} decorative />
           </span>
           <div className="brand-text">
-            <p className="brand-title">유도 펄스</p>
-            <p className="brand-sub">대회 일정 · IJF 최신 규칙</p>
+            <p className="brand-title">저스트 유도 뉴스</p>
+            <p className="brand-sub">JUST JUDO NEWS</p>
           </div>
         </div>
         <button

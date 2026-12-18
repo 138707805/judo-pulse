@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="11" fill="#1f3a8a"/>
-  <circle cx="24" cy="24" r="15.5" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="84 14" transform="rotate(-58 24 24)"/>
-  <circle cx="24" cy="24" r="7" fill="#d81e3f"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#06070a"/>
+  <ellipse cx="32" cy="32.6" rx="26.5" ry="16.5" fill="none" stroke="#2f6fe0" stroke-width="2.6"/>
+  <path fill="#ffffff" d="M11.2 18.2 C13.4 16.4 16.6 16.4 18.2 18.4 L19.3 33.2 C19.8 39.4 16.6 44.2 11.6 44 C8.4 43.9 6.2 42.2 5.5 40 C7.4 41.3 9.8 41.5 11.9 40.7 C14.4 39.7 15.6 37.3 15.5 33.7 L14.6 24 C13.2 23.3 11.9 21 11.2 18.2 Z"/>
+  <text x="19.5" y="41" font-family="'Arial Black', Impact, 'Liberation Sans', sans-serif" font-weight="900" font-style="italic" font-size="18" fill="none" stroke="#ffffff" stroke-width="1.1" letter-spacing="-0.6" transform="skewX(-6)">UST</text>
 </svg>

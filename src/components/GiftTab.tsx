@@ -2,13 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import type { GiftProfile } from '../lib/share';
 import {
-  EMPTY_PROFILE,
+  DEFAULT_PROFILE,
+  DEFAULT_DOJO_NAME,
   MAX_LEN,
   buildShareUrl,
   ribbonText,
   withHonorific,
 } from '../lib/share';
 import { CheckIcon, CopyIcon, DownloadIcon, ShareIcon, SmartphoneIcon } from './Icons';
+import { JustJudoEmblem, JustJudoWordmark } from './Brand';
 
 interface GiftTabProps {
   profile: GiftProfile;
@@ -37,7 +39,7 @@ export function GiftTab({ profile, onChange }: GiftTabProps) {
       width: 512,
       margin: 2,
       errorCorrectionLevel: 'M',
-      color: { dark: '#101828', light: '#ffffff' },
+      color: { dark: '#0c0d12', light: '#ffffff' },
     })
       .then((url) => {
         if (!cancelled) setQrDataUrl(url);
@@ -79,7 +81,7 @@ export function GiftTab({ profile, onChange }: GiftTabProps) {
   const handleShare = async () => {
     try {
       await navigator.share({
-        title: '유도 펄스 — 대회 일정 · IJF 최신 규칙',
+        title: '저스트 유도 뉴스 — 대회 일정 · IJF 최신 규칙',
         text: ribbon ? `${ribbon} 유도 대회 일정과 최신 규칙 알리미` : '유도 대회 일정과 IJF 최신 규칙 알리미',
         url: shareUrl,
       });
@@ -88,7 +90,10 @@ export function GiftTab({ profile, onChange }: GiftTabProps) {
     }
   };
 
-  const isDefault = !profile.dojo && !profile.master && !profile.message;
+  const isDefault =
+    profile.dojo === DEFAULT_PROFILE.dojo &&
+    profile.master === DEFAULT_PROFILE.master &&
+    profile.message === DEFAULT_PROFILE.message;
 
   return (
     <section className="tab-panel" aria-labelledby="gift-title">
@@ -97,20 +102,24 @@ export function GiftTab({ profile, onChange }: GiftTabProps) {
           관장님께 선물하기
         </h1>
         <p className="page-desc">
-          도장 이름과 관장님 성함을 넣으면 앱 위에 전용 배지가 뜨고, 그 내용이 담긴 링크와 QR 코드가 바로
-          만들어집니다. 링크를 보내거나 QR을 인쇄해 건네면 됩니다.
+          기본으로 <strong>박달 저스트유도짐</strong> 관장님 배지가 설정되어 있습니다. 도장 이름과 관장님
+          성함을 바꾸면 앱 위 배지와 링크·QR 코드 내용도 바로 바뀝니다.
         </p>
       </div>
 
       <div className="gift-preview" data-testid="gift-preview">
+        <p className="gift-preview-brand">
+          <JustJudoEmblem size={26} decorative />
+          <span>JUST JUDO NEWS</span>
+        </p>
         <p className="gift-preview-kicker">선물 배지 미리보기</p>
         <p className="gift-preview-to">
           {ribbon ? `TO. ${ribbon}` : '도장 이름과 관장님 성함을 입력해 보세요'}
         </p>
         <p className="gift-preview-msg">
-          {profile.message || '대회 일정과 최신 규칙을 한곳에서 — 유도 펄스'}
+          {profile.message || '대회 일정과 최신 규칙을 한곳에서 — 저스트 유도 뉴스'}
         </p>
-        <p className="gift-preview-sign">유도 펄스 · 유도 대회 일정 &amp; IJF 규칙 알리미</p>
+        <p className="gift-preview-sign">저스트 유도 뉴스 · JUST JUDO NEWS</p>
       </div>
 
       <div className="form-card">
@@ -120,7 +129,7 @@ export function GiftTab({ profile, onChange }: GiftTabProps) {
             type="text"
             value={profile.dojo}
             maxLength={MAX_LEN.dojo}
-            placeholder="예: 한길유도관"
+            placeholder={`예: ${DEFAULT_DOJO_NAME}`}
             onChange={(e) => update('dojo', e.target.value)}
           />
         </label>
@@ -148,8 +157,8 @@ export function GiftTab({ profile, onChange }: GiftTabProps) {
         </label>
         {!isDefault && (
           <div className="form-actions">
-            <button type="button" className="btn btn-ghost" onClick={() => onChange({ ...EMPTY_PROFILE })}>
-              입력 지우기
+            <button type="button" className="btn btn-ghost" onClick={() => onChange({ ...DEFAULT_PROFILE })}>
+              기본 배지로 되돌리기
             </button>
           </div>
         )}
@@ -186,6 +195,14 @@ export function GiftTab({ profile, onChange }: GiftTabProps) {
       </div>
 
       <div className="qr-card">
+        <div className="qr-brand">
+          <JustJudoEmblem size={38} decorative />
+          <div className="qr-brand-text">
+            <p className="qr-brand-title">저스트 유도 뉴스</p>
+            <p className="qr-brand-sub">JUST JUDO NEWS</p>
+          </div>
+          <JustJudoWordmark width={92} className="qr-wordmark" title="Just Judo" />
+        </div>
         <h2 className="section-title">QR 코드</h2>
         <div className="qr-box">
           {qrDataUrl ? (
@@ -198,12 +215,13 @@ export function GiftTab({ profile, onChange }: GiftTabProps) {
         </div>
         {qrDataUrl && (
           <div className="qr-actions">
-            <a className="btn btn-ghost" href={qrDataUrl} download="judo-pulse-qr.png">
+            <a className="btn btn-ghost" href={qrDataUrl} download="just-judo-news-qr.png">
               <DownloadIcon size={17} />
               QR 이미지 저장
             </a>
           </div>
         )}
+        <p className="qr-brand-line">JUST JUDO GYM · 박달 저스트유도짐</p>
         <p className="qr-hint">인쇄해서 도장에 붙여 두거나, 사진으로 보내도 바로 열립니다.</p>
       </div>
 

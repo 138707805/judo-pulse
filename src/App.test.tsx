@@ -26,6 +26,17 @@ describe('<App />', () => {
     vi.restoreAllMocks();
   });
 
+  it('첫 화면에 저스트 유도 뉴스 브랜드와 기본 도장 배지를 보여준다', () => {
+    render(<App />);
+
+    expect(screen.getAllByText('저스트 유도 뉴스').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('JUST JUDO NEWS').length).toBeGreaterThanOrEqual(1);
+    const ribbon = screen.getByRole('status', { name: '선물 배지' });
+    expect(ribbon.textContent).toContain('박달 저스트유도짐 관장님께');
+    // 기본 도장명은 주소창 파라미터를 더럽히지 않는다
+    expect(window.location.search).not.toContain('dojo=');
+  });
+
   it('첫 화면에 다가오는 대회 히어로와 전체 일정 25개를 보여준다', () => {
     render(<App />);
 
@@ -118,6 +129,7 @@ describe('<App />', () => {
     render(<App />);
     await user.click(screen.getByRole('button', { name: '선물 설정' }));
 
+    await user.clear(screen.getByLabelText('도장 이름'));
     await user.type(screen.getByLabelText('도장 이름'), '한길유도관');
     await user.type(screen.getByLabelText('관장님 성함'), '김도현');
     await user.type(screen.getByLabelText(/한 줄 메시지/), '늘 감사합니다');

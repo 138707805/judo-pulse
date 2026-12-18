@@ -1,42 +1,49 @@
 /* ══════════════════════════════════════════════════════════════
-   유도 펄스 — 대회 일정 & IJF 최신 규칙
-   색은 유도기(흰 도복·청 도복)와 일장기 붉은 원에서 가져옴.
+   저스트 유도 뉴스 (JUST JUDO NEWS) — 대회 일정 & IJF 최신 규칙
+   색은 박달 저스트유도짐(JUST JUDO)의 실제 도장·로고에서 가져옴:
+   · 코발트 블루 — 파란 유도복과 인스타그램 엠블럼의 타원 링
+   · 골드 — 승급심사 현수막·도장 조명의 금빛 포인트
+   · 잉크 블랙 / 아이보리 — 검은 천장과 밝은 벽면
    본문 대비 4.5:1 이상 유지.
    ══════════════════════════════════════════════════════════════ */
 
 :root {
-  --bg: #f5f3ee;
+  --bg: #f4f0e7;
   --surface: #ffffff;
-  --surface-2: #faf8f3;
-  --text: #161b26;
-  --muted: #58606e;
-  --line: #e4dfd5;
-  --line-strong: #cfc8ba;
+  --surface-2: #faf7f1;
+  --text: #121419;
+  --muted: #5b5d64;
+  --line: #e4ded1;
+  --line-strong: #c9c1b0;
 
-  --primary: #1f3a8a;
-  --primary-strong: #1a3175;
-  --primary-soft: #edf1ff;
+  --primary: #16329e;
+  --primary-strong: #0f2579;
+  --primary-soft: #e9eefb;
   --primary-fg: #ffffff;
 
-  --crimson: #c8183b;
-  --crimson-strong: #a5122f;
-  --crimson-soft: #fdeef1;
+  --blue-bright: #2f6fe0;
+  --blue-soft: #e3edff;
 
-  --gold: #7a5200;
-  --gold-soft: #fff5d9;
+  --gold: #8a6408;
+  --gold-soft: #fbf1d6;
+  --gold-bright: #e8c25a;
 
-  --ok: #146c3a;
-  --ok-soft: #e8f7ee;
+  --ink: #07080b;
+  --on-ink: #f6f2e8;
+  --on-ink-muted: #c8c3b6;
 
-  --cat-domestic-bg: #edf1ff;
-  --cat-domestic-fg: #1e3a8a;
-  --cat-international-bg: #fdeef1;
-  --cat-international-fg: #a5122f;
-  --cat-lifestyle-bg: #e8f7ee;
-  --cat-lifestyle-fg: #146c3a;
+  --ok: #14603a;
+  --ok-soft: #e7f5ec;
 
-  --rule-golden-bg: #fff5d9;
-  --rule-golden-fg: #7a5200;
+  --cat-domestic-bg: #e9eefb;
+  --cat-domestic-fg: #0f2579;
+  --cat-international-bg: #fbf1d6;
+  --cat-international-fg: #7a5706;
+  --cat-lifestyle-bg: #e7f5ec;
+  --cat-lifestyle-fg: #14603a;
+
+  --rule-golden-bg: #fbf1d6;
+  --rule-golden-fg: #7a5706;
 
   --focus: #0b63d6;
   --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 14px rgb(16 24 40 / 0.06);
@@ -46,38 +53,42 @@
 }
 
 [data-theme='dark'] {
-  --bg: #0c1017;
-  --surface: #151b25;
-  --surface-2: #1b2330;
-  --text: #eef2f8;
-  --muted: #a0abbb;
-  --line: #293444;
-  --line-strong: #3a4759;
+  --bg: #07080b;
+  --surface: #111318;
+  --surface-2: #171a21;
+  --text: #f4f1e9;
+  --muted: #a6a8b0;
+  --line: #262a34;
+  --line-strong: #3a4150;
 
-  --primary: #4f74d8;
-  --primary-strong: #b6c8ff;
-  --primary-soft: #1c2946;
+  --primary: #3d69d8;
+  --primary-strong: #a9c2ff;
+  --primary-soft: #16233e;
   --primary-fg: #ffffff;
 
-  --crimson: #e2375a;
-  --crimson-strong: #ff9db0;
-  --crimson-soft: #3a1c25;
+  --blue-bright: #6ea1ff;
+  --blue-soft: #14233f;
 
-  --gold: #f0c35a;
-  --gold-soft: #312812;
+  --gold: #e8c25a;
+  --gold-soft: #2b2410;
+  --gold-bright: #f0cf74;
+
+  --ink: #050608;
+  --on-ink: #f6f2e8;
+  --on-ink-muted: #c8c3b6;
 
   --ok: #7fe0a8;
-  --ok-soft: #12291c;
+  --ok-soft: #10261b;
 
-  --cat-domestic-bg: #1c2946;
+  --cat-domestic-bg: #16233e;
   --cat-domestic-fg: #b6c8ff;
-  --cat-international-bg: #3a1c25;
-  --cat-international-fg: #ff9db0;
-  --cat-lifestyle-bg: #142c1f;
+  --cat-international-bg: #2b2410;
+  --cat-international-fg: #f0cf74;
+  --cat-lifestyle-bg: #10261b;
   --cat-lifestyle-fg: #8ce3b3;
 
-  --rule-golden-bg: #312812;
-  --rule-golden-fg: #f0c35a;
+  --rule-golden-bg: #2b2410;
+  --rule-golden-fg: #f0cf74;
 
   --focus: #8ab6ff;
   --shadow: none;
@@ -186,23 +197,26 @@ input {
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 13px;
-  background: var(--primary);
-  color: #ffffff;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--blue-soft), 0 2px 8px rgb(7 8 11 / 0.28);
   flex-shrink: 0;
 }
 
 .brand-title {
-  font-size: 1.12rem;
+  font-size: 1.13rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1.25;
 }
 
 .brand-sub {
-  font-size: 0.76rem;
-  color: var(--muted);
-  line-height: 1.3;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  line-height: 1.35;
+  margin-top: 1px;
 }
 
 .icon-btn {
@@ -231,12 +245,13 @@ input {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--crimson-soft);
-  color: var(--crimson-strong);
+  background: linear-gradient(90deg, #07080b 0%, #0d1634 100%);
+  color: var(--gold-bright);
   padding: 0.42rem 1rem;
   font-size: 0.88rem;
   font-weight: 800;
-  border-top: 1px solid color-mix(in srgb, var(--crimson) 22%, transparent);
+  border-top: 1px solid rgb(47 111 224 / 0.35);
+  border-bottom: 1px solid rgb(232 194 90 / 0.22);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -249,7 +264,8 @@ input {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--crimson);
+  background: var(--blue-bright);
+  box-shadow: 0 0 0 3px rgb(47 111 224 / 0.25);
   flex-shrink: 0;
 }
 
@@ -261,11 +277,11 @@ input {
 }
 
 .ribbon-msg {
-  color: var(--muted);
+  color: var(--on-ink-muted);
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-left: 1px solid color-mix(in srgb, var(--crimson) 30%, transparent);
+  border-left: 1px solid rgb(232 194 90 / 0.32);
   padding-left: 0.55rem;
 }
 
@@ -365,11 +381,46 @@ input {
 
 /* ── 다가오는 대회 히어로 ────────────────────────────────── */
 .hero-card {
-  background: linear-gradient(140deg, #1f3a8a 0%, #2c4cae 62%, #3a5fc8 100%);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(47 111 224 / 0.32) 0%, transparent 55%),
+    linear-gradient(140deg, #05070d 0%, #0d1b45 58%, #16329e 100%);
   color: #ffffff;
+  border: 1px solid rgb(232 194 90 / 0.24);
   border-radius: var(--radius-lg);
   padding: 1.15rem 1.2rem 1.1rem;
-  box-shadow: 0 10px 26px rgb(31 58 138 / 0.24);
+  box-shadow: 0 12px 28px rgb(10 16 40 / 0.28);
+}
+
+.hero-card::before,
+.hero-card::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-card::before {
+  right: -84px;
+  top: -78px;
+  width: 210px;
+  height: 210px;
+  border: 2px solid rgb(47 111 224 / 0.55);
+}
+
+.hero-card::after {
+  right: -34px;
+  top: -114px;
+  width: 210px;
+  height: 210px;
+  border: 1.5px solid rgb(232 194 90 / 0.32);
+}
+
+.hero-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-top {
@@ -382,14 +433,14 @@ input {
 .hero-kicker {
   font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
-  opacity: 0.88;
+  letter-spacing: 0.06em;
+  color: var(--gold-bright);
 }
 
 .hero-card .dday,
 .hero-follow-btn .dday {
-  background: #ffffff;
-  color: #1f3a8a;
+  background: var(--gold-bright);
+  color: #14110a;
 }
 
 .hero-name {
@@ -430,12 +481,12 @@ input {
 }
 
 .hero-actions .btn-primary {
-  background: #ffffff;
-  color: #1f3a8a;
+  background: var(--gold-bright);
+  color: #14110a;
 }
 
 .hero-actions .btn-primary:hover {
-  background: #eef2ff;
+  background: #f4d88a;
 }
 
 .hero-card .cat-badge {
@@ -698,8 +749,8 @@ input {
 
 .dday-today,
 .dday-ongoing {
-  background: var(--crimson);
-  color: #ffffff;
+  background: var(--gold-bright);
+  color: #14110a;
 }
 
 .dday-tentative {
@@ -1052,17 +1103,50 @@ input {
 
 /* ── 선물 설정 탭 ───────────────────────────────────────── */
 .gift-preview {
-  background: linear-gradient(140deg, #1f3a8a 0%, #2c4cae 62%, #3a5fc8 100%);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(47 111 224 / 0.32) 0%, transparent 55%),
+    linear-gradient(140deg, #05070d 0%, #0d1b45 58%, #16329e 100%);
   color: #ffffff;
+  border: 1px solid rgb(232 194 90 / 0.24);
   border-radius: var(--radius-lg);
   padding: 1.1rem 1.2rem;
-  box-shadow: 0 10px 26px rgb(31 58 138 / 0.24);
+  box-shadow: 0 12px 28px rgb(10 16 40 / 0.28);
+}
+
+.gift-preview::after {
+  content: '';
+  position: absolute;
+  right: -58px;
+  bottom: -82px;
+  width: 190px;
+  height: 190px;
+  border: 2px solid rgb(47 111 224 / 0.45);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.gift-preview > * {
+  position: relative;
+  z-index: 1;
+}
+
+.gift-preview-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--gold-bright);
 }
 
 .gift-preview-kicker {
   font-size: 0.78rem;
   font-weight: 800;
-  opacity: 0.85;
+  opacity: 0.86;
 }
 
 .gift-preview-to {
@@ -1081,9 +1165,11 @@ input {
 .gift-preview-sign {
   margin-top: 0.8rem;
   padding-top: 0.55rem;
-  border-top: 1px solid rgb(255 255 255 / 0.24);
-  font-size: 0.76rem;
-  opacity: 0.82;
+  border-top: 1px solid rgb(232 194 90 / 0.28);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
 }
 
 .form-card,
@@ -1095,6 +1181,49 @@ input {
   padding: 0.95rem 1rem;
   margin-top: 0.9rem;
   box-shadow: var(--shadow);
+}
+
+.qr-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.qr-brand-text {
+  min-width: 0;
+}
+
+.qr-brand-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.qr-brand-sub {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  line-height: 1.35;
+}
+
+.qr-wordmark {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text);
+}
+
+.qr-brand-line {
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-top: 0.5rem;
 }
 
 .form-card {
@@ -1172,7 +1301,7 @@ input {
 }
 
 [data-theme='dark'] .btn-primary:hover {
-  background: #3f64c8;
+  background: #3260d0;
 }
 
 .btn-ghost {
@@ -1213,10 +1342,11 @@ input {
   width: fit-content;
   max-width: 100%;
   margin: 0.2rem auto 0.6rem;
-  padding: 0.55rem;
+  padding: 0.7rem;
   background: #ffffff;
-  border: 1px solid var(--line);
+  border: 2px solid var(--primary);
   border-radius: var(--radius-md);
+  box-shadow: 0 0 0 4px var(--blue-soft);
   min-height: 200px;
   min-width: 200px;
 }
@@ -1297,6 +1427,27 @@ input {
   font-size: 0.78rem;
   text-align: center;
   line-height: 1.6;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 0.4rem;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.footer-brand em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  margin-left: 0.3rem;
 }
 
 .empty {

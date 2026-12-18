@@ -1,15 +1,15 @@
 {
-  "name": "유도 펄스 — 대회 일정 & IJF 최신 규칙",
-  "short_name": "유도 펄스",
-  "description": "대한유도회·IJF 공식 자료 기반 유도 대회 일정과 최신 경기규칙 변경 알리미",
+  "name": "저스트 유도 뉴스 — 대회 일정 & IJF 최신 규칙",
+  "short_name": "저스트 유도 뉴스",
+  "description": "박달 저스트유도짐과 함께하는 유도 대회 일정·IJF 최신 경기규칙 변경 알리미 (JUST JUDO NEWS)",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f5f3ee",
-  "theme_color": "#1f3a8a",
+  "background_color": "#f4f0e7",
+  "theme_color": "#06070a",
   "categories": ["sports", "reference"],
   "icons": [
     {

@@ -18,16 +18,6 @@ function base({ size = 22, ...rest }: IconProps) {
   };
 }
 
-/** 앱 마크 — 흰 원(엔소) 안의 붉은 원(일장기 모티프) */
-export function EnsoMark({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <circle cx="24" cy="24" r="18.5" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeDasharray="101 17" transform="rotate(-58 24 24)" />
-      <circle cx="24" cy="24" r="8.2" fill="#d81e3f" />
-    </svg>
-  );
-}
-
 export function CalendarIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

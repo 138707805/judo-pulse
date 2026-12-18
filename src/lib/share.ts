@@ -4,7 +4,9 @@ export interface GiftProfile {
   message: string;
 }
 
-export const EMPTY_PROFILE: GiftProfile = { dojo: '', master: '', message: '' };
+/** 기본 도장 배지 — 박달 저스트유도짐 관장님께 */
+export const DEFAULT_PROFILE: GiftProfile = { dojo: '박달 저스트유도짐', master: '', message: '' };
+export const DEFAULT_DOJO_NAME = '저스트유도짐';
 
 export const MAX_LEN = { dojo: 30, master: 20, message: 80 } as const;
 

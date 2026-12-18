@@ -7,13 +7,14 @@ import { GiftTab } from './components/GiftTab';
 import type { TabId } from './types';
 import { toKstDateString } from './lib/dday';
 import {
-  EMPTY_PROFILE,
+  DEFAULT_PROFILE,
   PROFILE_STORAGE_KEY,
   mergeProfile,
   profileFromSearch,
   sanitizeProfile,
   type GiftProfile,
 } from './lib/share';
+import { JustJudoEmblem } from './components/Brand';
 import {
   applyTheme,
   readTheme,
@@ -34,10 +35,12 @@ function readTabFromUrl(): TabId {
 function loadStoredProfile(): GiftProfile {
   try {
     const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
-    if (!raw) return { ...EMPTY_PROFILE };
-    return sanitizeProfile(JSON.parse(raw) as Partial<GiftProfile>);
+    if (!raw) return { ...DEFAULT_PROFILE };
+    const stored = sanitizeProfile(JSON.parse(raw) as Partial<GiftProfile>);
+    if (!stored.dojo && !stored.master && !stored.message) return { ...DEFAULT_PROFILE };
+    return stored;
   } catch {
-    return { ...EMPTY_PROFILE };
+    return { ...DEFAULT_PROFILE };
   }
 }
 
@@ -86,7 +89,8 @@ export default function App() {
     else url.searchParams.set('tab', tab);
 
     const clean = sanitizeProfile(profile);
-    if (clean.dojo) url.searchParams.set('dojo', clean.dojo);
+    // 기본 도장 배지(박달 저스트유도짐)는 주소창을 더럽히지 않도록 파라미터에서 뺀다.
+    if (clean.dojo && clean.dojo !== DEFAULT_PROFILE.dojo) url.searchParams.set('dojo', clean.dojo);
     else url.searchParams.delete('dojo');
     if (clean.master) url.searchParams.set('master', clean.master);
     else url.searchParams.delete('master');
@@ -119,7 +123,13 @@ export default function App() {
       </main>
 
       <footer className="site-footer">
-        <p>유도 펄스 — 대한유도회·IJF 공식 자료 기반</p>
+        <p className="footer-brand">
+          <JustJudoEmblem size={22} decorative />
+          <span>
+            저스트 유도 뉴스 <em>JUST JUDO NEWS</em>
+          </span>
+        </p>
+        <p>박달 저스트유도짐 · 대한유도회·IJF 공식 자료 기반</p>
         <p>자료 확인일 {VERIFIED_AT} (KST) · 일정과 규칙은 주최 측 공지에 따라 바뀔 수 있습니다.</p>
       </footer>
     </div>

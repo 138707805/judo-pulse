@@ -1,5 +1,5 @@
-/* 유도 펄스 service worker — 앱 셸을 캐시해 오프라인에서도 열린다. */
-const CACHE_NAME = 'judo-pulse-v1';
+/* 저스트 유도 뉴스 (JUST JUDO NEWS) service worker — 앱 셸을 캐시해 오프라인에서도 열린다. */
+const CACHE_NAME = 'just-judo-news-v2';
 const APP_SHELL = [
   '/',
   '/index.html',

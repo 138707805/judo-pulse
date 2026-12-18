@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_PROFILE,
   MAX_LEN,
   buildShareUrl,
   mergeProfile,
@@ -74,5 +75,10 @@ describe('호칭과 배지 문구', () => {
     expect(ribbonText({ dojo: '한길유도관', master: '', message: '' })).toBe('한길유도관 관장님께');
     expect(ribbonText({ dojo: '', master: '김도현', message: '' })).toBe('김도현 관장님께');
     expect(ribbonText({ dojo: '', master: '', message: '' })).toBe('');
+  });
+
+  it('기본 도장 배지는 박달 저스트유도짐 관장님께', () => {
+    expect(DEFAULT_PROFILE.dojo).toBe('박달 저스트유도짐');
+    expect(ribbonText(DEFAULT_PROFILE)).toBe('박달 저스트유도짐 관장님께');
   });
 });
