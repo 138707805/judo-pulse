@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>유도 펄스 — 대회 일정 &amp; IJF 최신 규칙</title>
+    <meta
+      name="description"
+      content="대한유도회·IJF 공식 자료 기반 유도 대회 일정과 최신 경기규칙 변경 알리미. 관장님께 링크·QR로 선물하는 PWA."
+    />
+    <meta name="theme-color" content="#1f3a8a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="유도 펄스" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <script>
+      // 첫 화면 깜빡임 방지: 저장된 테마를 페인트 전에 적용
+      (function () {
+        try {
+          var t = localStorage.getItem('judo-pulse:theme');
+          if (t === 'dark' || t === 'light') {
+            document.documentElement.dataset.theme = t;
+            document.documentElement.style.colorScheme = t;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.dataset.theme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>이 앱을 사용하려면 자바스크립트를 허용해 주세요.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

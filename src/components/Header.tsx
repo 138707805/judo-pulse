@@ -1,0 +1,48 @@
+import type { ResolvedTheme } from '../lib/theme';
+import type { GiftProfile } from '../lib/share';
+import { ribbonText } from '../lib/share';
+import { EnsoMark, MoonIcon, SunIcon } from './Icons';
+
+interface HeaderProps {
+  profile: GiftProfile;
+  resolvedTheme: ResolvedTheme;
+  onToggleTheme: () => void;
+}
+
+export function Header({ profile, resolvedTheme, onToggleTheme }: HeaderProps) {
+  const ribbon = ribbonText(profile);
+  const isDark = resolvedTheme === 'dark';
+
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <div className="brand-block">
+          <span className="brand-mark" aria-hidden="true">
+            <EnsoMark size={30} />
+          </span>
+          <div className="brand-text">
+            <p className="brand-title">유도 펄스</p>
+            <p className="brand-sub">대회 일정 · IJF 최신 규칙</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="icon-btn theme-toggle"
+          onClick={onToggleTheme}
+          aria-label={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
+          title={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
+        >
+          {isDark ? <SunIcon size={21} /> : <MoonIcon size={21} />}
+        </button>
+      </div>
+
+      {ribbon && (
+        <div className="gift-ribbon" role="status" aria-label="선물 배지">
+          <span className="ribbon-dot" aria-hidden="true" />
+          <span className="ribbon-text">TO. {ribbon}</span>
+          {profile.message && <span className="ribbon-msg">{profile.message}</span>}
+        </div>
+      )}
+    </header>
+  );
+}

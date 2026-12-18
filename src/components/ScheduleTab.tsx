@@ -1,0 +1,270 @@
+import { useMemo, useState } from 'react';
+import {
+  CATEGORY_LABEL,
+  EVENTS,
+  KJA_MATCH_LIST,
+  KJA_NOTICE_LIST,
+  VERIFIED_AT,
+} from '../data/events';
+import type { EventCategory, JudoEvent } from '../types';
+import { formatEventDate, getDateBox, getDday, monthLabel, weekdayKo, type DdayInfo } from '../lib/dday';
+import { ExternalIcon } from './Icons';
+
+type Filter = 'all' | EventCategory;
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: '전체' },
+  { id: 'domestic', label: '국내' },
+  { id: 'international', label: '국제' },
+  { id: 'lifestyle', label: '생활체육' },
+];
+
+interface ScheduleTabProps {
+  today: string;
+}
+
+function DdayBadge({ info }: { info: DdayInfo }) {
+  return <span className={`dday dday-${info.state}`}>{info.label}</span>;
+}
+
+function byStart(a: JudoEvent, b: JudoEvent): number {
+  const k = a.start.localeCompare(b.start);
+  if (k !== 0) return k;
+  return a.end.localeCompare(b.end);
+}
+
+function EventCard({ event, today }: { event: JudoEvent; today: string }) {
+  const info = getDday(event.start, event.end, today, event.tentative);
+  const box = getDateBox(event.start, event.end, event.tentative);
+  const dateText = formatEventDate(event.start, event.end, event.dateLabel);
+
+  return (
+    <article className="event-card" data-testid="event-card" data-category={event.category}>
+      <div className="event-date-box" aria-hidden="true">
+        <span className="event-date-top">{box.top}</span>
+        <span className={`event-date-main${box.main.length > 3 ? ' is-long' : ''}`}>{box.main}</span>
+        <span className="event-date-sub">{box.sub}</span>
+      </div>
+
+      <div className="event-main">
+        <div className="event-top">
+          <span className={`cat-badge cat-${event.category}`}>{CATEGORY_LABEL[event.category]}</span>
+          <span className="event-kind">{event.kind}</span>
+          <DdayBadge info={info} />
+        </div>
+
+        <h3 className="event-name">
+          <a href={event.url} target="_blank" rel="noreferrer noopener">
+            {event.name}
+          </a>
+        </h3>
+
+        <dl className="event-meta">
+          <div>
+            <dt>일정</dt>
+            <dd>{dateText}</dd>
+          </div>
+          <div>
+            <dt>장소</dt>
+            <dd>{event.place}</dd>
+          </div>
+          {event.deadline && (
+            <div>
+              <dt>접수</dt>
+              <dd>{event.deadline}</dd>
+            </div>
+          )}
+          <div>
+            <dt>주최</dt>
+            <dd>{event.organizer}</dd>
+          </div>
+        </dl>
+
+        {event.note && <p className="event-note">{event.note}</p>}
+
+        <div className="event-links">
+          <a className="link-chip" href={event.url} target="_blank" rel="noreferrer noopener">
+            {event.urlLabel}
+            <ExternalIcon size={15} />
+          </a>
+          {event.extraLinks?.map((l) => (
+            <a key={l.url} className="link-chip link-chip-subtle" href={l.url} target="_blank" rel="noreferrer noopener">
+              {l.label}
+              <ExternalIcon size={15} />
+            </a>
+          ))}
+          <span className="verified">확인 {event.verifiedAt}</span>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function ScheduleTab({ today }: ScheduleTabProps) {
+  const [filter, setFilter] = useState<Filter>('all');
+
+  const sorted = useMemo(() => [...EVENTS].sort(byStart), []);
+
+  const withInfo = useMemo(
+    () =>
+      sorted.map((event) => ({
+        event,
+        info: getDday(event.start, event.end, today, event.tentative),
+      })),
+    [sorted, today],
+  );
+
+  const counts = useMemo(() => {
+    const c: Record<Filter, number> = { all: EVENTS.length, domestic: 0, international: 0, lifestyle: 0 };
+    for (const e of EVENTS) c[e.category] += 1;
+    return c;
+  }, []);
+
+  const upcoming = useMemo(
+    () => withInfo.filter((x) => x.info.state !== 'past').sort((a, b) => byStart(a.event, b.event)),
+    [withInfo],
+  );
+  const next = upcoming[0];
+  const next2 = upcoming[1];
+  const next3 = upcoming[2];
+
+  const visible = useMemo(
+    () =>
+      filter === 'all' ? withInfo : withInfo.filter((x) => x.event.category === filter),
+    [withInfo, filter],
+  );
+
+  const grouped = useMemo(() => {
+    const map = new Map<string, typeof withInfo>();
+    for (const item of visible) {
+      const key = item.event.start.slice(0, 7);
+      const list = map.get(key);
+      if (list) list.push(item);
+      else map.set(key, [item]);
+    }
+    return [...map.entries()].map(([key, items]) => ({
+      key,
+      label: monthLabel(`${key}-01`),
+      items,
+    }));
+  }, [visible]);
+
+  return (
+    <section className="tab-panel" aria-labelledby="schedule-title">
+      <div className="page-head">
+        <h1 id="schedule-title" className="page-title">
+          유도 대회 일정
+        </h1>
+        <p className="page-desc">
+          대한유도회·IJF 공식 자료에서 확인한 다가오는 대회입니다. 모든 일정은 주최 측 사정으로 바뀔 수 있습니다.
+        </p>
+      </div>
+
+      {next && (
+        <section className="hero-card" aria-labelledby="hero-title" data-testid="hero-card">
+          <div className="hero-top">
+            <span className="hero-kicker">다가오는 대회</span>
+            <DdayBadge info={next.info} />
+          </div>
+          <h2 id="hero-title" className="hero-name">
+            <a href={next.event.url} target="_blank" rel="noreferrer noopener">
+              {next.event.name}
+            </a>
+          </h2>
+          <p className="hero-date">{formatEventDate(next.event.start, next.event.end, next.event.dateLabel)}</p>
+          <p className="hero-place">{next.event.place}</p>
+          <div className="hero-actions">
+            <a className="btn btn-primary" href={next.event.url} target="_blank" rel="noreferrer noopener">
+              {next.event.urlLabel}
+              <ExternalIcon size={16} />
+            </a>
+            <span className={`cat-badge cat-${next.event.category}`}>{CATEGORY_LABEL[next.event.category]}</span>
+            <span className="hero-kind">{next.event.kind}</span>
+          </div>
+          {(next2 || next3) && (
+            <div className="hero-follow">
+              <span className="hero-follow-label">이어서</span>
+              <ul>
+                {[next2, next3].filter(Boolean).map((x) => (
+                  <li key={x!.event.id}>
+                    <button
+                      type="button"
+                      className="hero-follow-btn"
+                      onClick={() => {
+                        setFilter('all');
+                        requestAnimationFrame(() => {
+                          const el = document.getElementById(`event-${x!.event.id}`);
+                          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        });
+                      }}
+                    >
+                      <span className="hero-follow-date">
+                        {(() => {
+                          const [, m, d] = x!.event.start.split('-').map(Number);
+                          return `${m}.${d} (${weekdayKo(x!.event.start)})`;
+                        })()}
+                      </span>
+                      <span className="hero-follow-name">{x!.event.name}</span>
+                      <span className={`dday dday-${x!.info.state}`}>{x!.info.label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      <div className="filter-row" role="group" aria-label="대회 분류 필터">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            className={`chip${filter === f.id ? ' is-active' : ''}`}
+            aria-pressed={filter === f.id}
+            onClick={() => setFilter(f.id)}
+          >
+            {f.label}
+            <span className="chip-count">{counts[f.id]}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="event-list" aria-live="polite">
+        {grouped.map((g) => (
+          <section key={g.key} className="month-group" aria-labelledby={`month-${g.key}`}>
+            <h2 id={`month-${g.key}`} className="month-title">
+              {g.label}
+              <span className="month-count">{g.items.length}개</span>
+            </h2>
+            <div className="month-items">
+              {g.items.map(({ event }) => (
+                <div key={event.id} id={`event-${event.id}`}>
+                  <EventCard event={event} today={today} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+        {grouped.length === 0 && <p className="empty">해당 분류의 대회가 없습니다.</p>}
+      </div>
+
+      <aside className="source-note">
+        <h2 className="source-note-title">자료 출처와 확인 안내</h2>
+        <ul>
+          <li>
+            국내 일정: 대한유도회 공지·대회 목록(
+            <a href={KJA_NOTICE_LIST} target="_blank" rel="noreferrer noopener">공지</a>,{' '}
+            <a href={KJA_MATCH_LIST} target="_blank" rel="noreferrer noopener">대회 일정</a>), 시도유도회 공지, 유도왕닷컴·유술가들·부안군체육회 정리
+          </li>
+          <li>국제 일정: IJF 공식 캘린더(2026-10-06판 / 2027-10-26판)와 IJF 대회 페이지</li>
+          <li>
+            대한유도회 <strong>2027년도 사업일정표는 아직 공지 전</strong>입니다(2026-12-18 확인). 현재 공지된 대회만
+            실었으며, 2027 회장기(국가대표 2차 선발전)는 월 단위 예정 일정입니다.
+          </li>
+          <li>자료 확인일: {VERIFIED_AT} (KST). 대회 일정·접수 기간은 변경될 수 있으니 신청 전 공식 공지를 확인하세요.</li>
+        </ul>
+      </aside>
+    </section>
+  );
+}
