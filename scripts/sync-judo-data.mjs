@@ -18,7 +18,7 @@
  * 안전장치
  *  - 소스 하나가 실패해도 다른 소스는 계속 수집한다.
  *  - 실패한 소스는 직전 실행의 검증된 이벤트를 그대로 보존하고, 상태를 degraded 로 기록한다.
- *  - 파싱 결과가 0건이거나 형식이 깨졌을 때는 기존 데이터를 지우지 않는다.
+ *  - 수집 결과가 통째로 0건이거나 형식이 깨졌을 때는 직전 검증 데이터를 보존한다.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
