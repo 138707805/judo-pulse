@@ -211,9 +211,13 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
     return c;
   }, [searched]);
 
+  // 히어로 '다가오는 대회'는 현재 선택한 분류 안에서 고른다 (경기도·시군에 예정 대회가 없으면 숨김)
   const upcoming = useMemo(
-    () => withInfo.filter((x) => x.info.state !== 'past').sort((a, b) => byStart(a.event, b.event)),
-    [withInfo],
+    () =>
+      withInfo
+        .filter((x) => x.info.state !== 'past' && matchesScopeFilter(x.event, filter))
+        .sort((a, b) => byStart(a.event, b.event)),
+    [withInfo, filter],
   );
   const next = upcoming[0];
   const next2 = upcoming[1];
