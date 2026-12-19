@@ -1,0 +1,86 @@
+name: Sync judo data & deploy
+
+# 매일 06:00 (KST, UTC 21:00) 자동 수집 + 수동 실행(workflow_dispatch)
+on:
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-judo-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      # Secrets 가 등록돼 있을 때만 Cloudflare Pages 배포 단계를 실행한다.
+      CF_DEPLOY_ENABLED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node 22 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: 의존성 설치
+        run: npm ci
+
+      - name: 유도 데이터 자동 수집 (대한유도회·유술가들·유도왕닷컴·IJF·경기도)
+        run: node scripts/sync-judo-data.mjs
+
+      - name: 단위·컴포넌트 테스트
+        run: npm test
+
+      - name: 타입 검사
+        run: npx tsc --noEmit
+
+      - name: 프로덕션 빌드
+        run: npx vite build
+
+      - name: 수집 결과 요약
+        if: always()
+        run: |
+          if [ -f src/data/sync-meta.json ]; then
+            node -e "const m=require('./src/data/sync-meta.json'); console.log('lastSyncedAt:',m.lastSyncedAt); console.log('totals:',JSON.stringify(m.totals)); for(const s of m.sources) console.log('-',s.id,s.status,s.count,s.note); console.log('linkChecks:',m.linkChecks.ok+'/'+m.linkChecks.total)" >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+
+      - name: 변경분 커밋 (자동 수집 데이터)
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- src/data/synced-events.json src/data/sync-meta.json; then
+            echo "자동 수집 데이터 변경 없음"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git add src/data/synced-events.json src/data/sync-meta.json
+            git commit -m "chore(data): 유도 대회 자동 수집 $(date -u +%Y-%m-%d) [skip ci]"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cloudflare Pages 배포 — just-judo-news
+        if: env.CF_DEPLOY_ENABLED == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || '6297f425a596d31bd29390ef8373d0bc' }}
+        run: npx --yes wrangler@4.176.0 pages deploy dist --project-name=just-judo-news --branch=main --commit-dirty=true
+
+      - name: Cloudflare Pages 배포 — judo-pulse
+        if: env.CF_DEPLOY_ENABLED == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || '6297f425a596d31bd29390ef8373d0bc' }}
+        run: npx --yes wrangler@4.176.0 pages deploy dist --project-name=judo-pulse --branch=main --commit-dirty=true
+
+      - name: 배포 생략 안내
+        if: env.CF_DEPLOY_ENABLED != 'true'
+        run: |
+          echo "::warning::CLOUDFLARE_API_TOKEN Secrets 가 없어 Cloudflare Pages 배포를 건너뜁니다. GitHub 저장소 Settings → Secrets and variables → Actions 에 CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID 를 등록하세요."
