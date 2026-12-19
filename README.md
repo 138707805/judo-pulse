@@ -57,7 +57,16 @@
 - 같은 내용이 URL 파라미터(`dojo`, `master`, `msg`)로 전달되어 링크 하나로 그대로 전달됩니다. 기본 도장명(저스트 유도)은 주소창 파라미터에서 생략됩니다.
 - QR 카드 하단 문구는 `JUST JUDO GYM · 저스트 유도`로 표시됩니다.
 
-### 4. 설정 (v4)
+### 4. 질문하기 탭 (Cloudflare Workers AI 무료 Q&A)
+- 질문 입력창 + **추천 질문 칩**("이번 달 경기도 생활체육 대회 뭐 있어?", "최근 바뀐 IJF 반칙/지도 기준 알려줘" 등) + **답변 카드**(AI 답변 / 앱 자료 요약 배지, 근거 자료 링크).
+- 백엔드: Cloudflare Pages Function `functions/api/ask.ts` (`POST /api/ask`, `{ "question": "..." }`).
+  - Workers AI 바인딩 `env.AI`로 `@cf/meta/llama-3.1-8b-instruct-fast` 호출 (무료 일일 한도 안에서 사용).
+  - 시스템 프롬프트에 **앱 내장 대회 일정(다가오는 대회 + 최근 60일) · IJF 규칙 22개**를 넣고, 자료에 없으면 "앱 자료에서는 확인되지 않아요"라고 답하도록 지시합니다.
+  - 질문 길이 **300자** 제한, 같은 IP **1분 8회** 요청 제한(초과 시 429 + `Retry-After: 60`).
+- **폴백**: `env.AI` 바인딩이 없거나(로컬·미리보기), 무료 한도 초과 등으로 AI 호출이 실패하면 내장 데이터를 키워드로 찾아 정리한 답(월·경기도·생활체육/국제 조건, 규칙 분류)을 돌려줍니다. `npm run dev`처럼 `/api/ask` 자체가 없는 환경에서도 프론트엔드가 같은 폴백으로 답하므로 앱이 깨지지 않습니다.
+- 공용 로직은 `src/lib/ask.ts` (프론트엔드·Pages Function 공용, React 비의존).
+
+### 5. 설정 (v4)
 - 헤더의 **톱니바퀴(설정)** 버튼과 **공유·설치** 탭의 `글자 크기 · 테마 · 출처 설정` 버튼으로 설정 모달을 엽니다. (Escape·바깥 클릭·닫기 버튼으로 닫힘)
 - **글자 크기**: `작게`(15px) / `보통`(16px) / `크게`(18px) / `아주 크게`(20px) — 문서 루트 `font-size`를 즉시 바꿔 앱 전체에 반영하고 `localStorage`(`judo-pulse:font-size`)에 저장합니다.
 - **테마**: `시스템` / `라이트` / `다크` — 선택값을 저장하고 즉시 적용합니다. (헤더의 해·달 버튼은 라이트↔다크 빠른 전환)
@@ -76,7 +85,7 @@
 ## 기술 스택
 
 - Vite 8 + React 19 + TypeScript 7
-- Vitest 5 + Testing Library (단위·컴포넌트 테스트 66개)
+- Vitest 5 + Testing Library (단위·컴포넌트 테스트 81개)
 - `qrcode` (QR 생성)
 - 배포: Cloudflare Pages (`just-judo-news.pages.dev`, 프로젝트 `just-judo-news` / `judo-pulse.pages.dev`, 프로젝트 `judo-pulse`)
 - 자동 수집: `scripts/sync-judo-data.mjs` (Node 22 내장 fetch, 별도 의존성 없음) + GitHub Actions `.github/workflows/sync-data.yml` (매일 06:00 KST + `workflow_dispatch`)
@@ -103,6 +112,7 @@ src/
     TabNav.tsx             하단(모바일)/상단(PC) 탭
     ScheduleTab.tsx        대회 일정 (히어로·필터·D-day·월별 목록)
     RulesTab.tsx           규칙 변경 (타임라인·필터·비교 카드)
+    AskTab.tsx             질문하기 (질문 입력·추천 질문 칩·답변 카드, /api/ask 실패 시 내장 폴백)
     GiftTab.tsx            공유·설치 (QR·링크·설치 안내·배지 문구 접기 패널)
     InstallPrompt.tsx      앱 설치 훅·배너·2단계 설치 안내 시트
     SettingsPanel.tsx      설정 모달(글자 크기·테마·배지 문구·출처/기준일)
@@ -118,6 +128,7 @@ src/
     share.ts               선물 프로필 기본값·공유 URL(새 도메인 기본값)
     install.ts             PWA 설치(beforeinstallprompt) 도우미
     theme.ts               테마 설정
+    ask.ts                 질문하기 공용 로직 (질문 검증·데이터 컨텍스트 프롬프트·폴백 답변)
     fontSize.ts            글자 크기 4단계 설정·적용
 public/
   manifest.webmanifest     PWA 매니페스트
@@ -125,10 +136,36 @@ public/
   favicon.svg              저스트유도짐 엠블럼 파비콘
   brand/                   저스트유도짐 엠블럼·워드마크 SVG
   icons/                   PWA 아이콘 (192/512/maskable/apple-touch)
+functions/api/ask.ts       Cloudflare Pages Function — POST /api/ask (Workers AI + 폴백·요청 제한)
 scripts/sync-judo-data.mjs 대회 일정 자동 수집 스크립트
 scripts/make_icons.py      아이콘 생성 스크립트
 .github/workflows/sync-data.yml  매일 자동 수집 → 테스트·빌드 → 커밋 → Cloudflare Pages 배포
 ```
+
+## 질문하기(AI) 설정 — Cloudflare Pages AI 바인딩 연결
+
+바인딩이 없어도 질문하기 탭은 내장 데이터 폴백으로 동작합니다. AI 답변을 켜려면 Pages 프로젝트마다 한 번 연결하세요.
+
+1. Cloudflare 대시보드 → **Workers & Pages** → Pages 프로젝트(`just-judo-news`, `judo-pulse` 각각) 선택
+2. **Settings → Bindings → Add → Workers AI**
+3. **Variable name**을 정확히 `AI`로 입력 (코드가 `env.AI`를 읽습니다). Production과 Preview 환경 모두 추가 권장
+4. 저장 후 **다시 배포**해야 적용됩니다 (GitHub Actions `sync-data.yml` 재실행 또는 `wrangler pages deploy dist`).
+   `wrangler pages deploy`는 저장소 루트의 `functions/` 폴더를 자동으로 함께 배포합니다.
+5. 확인: 배포 주소에서 질문하기 탭 답변 카드에 **AI 답변** 배지가 보이면 연결된 것입니다 (`앱 자료 요약`이면 폴백).
+
+```bash
+curl -X POST https://just-judo-news.pages.dev/api/ask -H 'content-type: application/json' -d '{"question":"유효가 뭐야?"}'
+```
+
+로컬에서 Function까지 시험하려면 (`--ai`는 실제 계정의 Workers AI를 호출합니다):
+
+```bash
+npm run build && npx wrangler pages dev dist --ai AI
+```
+
+- 무료 플랜은 Workers AI 일일 무료 한도(뉴런) 안에서만 동작하고, 한도를 넘으면 자동으로 폴백 답변으로 바뀝니다.
+- 모델을 바꾸려면 `functions/api/ask.ts`의 `AI_MODEL`을 수정하세요.
+- 요청 제한은 Function 인스턴스 메모리 기준(간이)입니다. 남용이 보이면 Cloudflare 대시보드의 Rate Limiting 규칙을 `/api/ask`에 추가하세요.
 
 ## 자료 출처
 

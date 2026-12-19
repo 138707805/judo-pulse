@@ -2937,3 +2937,148 @@ input {
   line-height: 1.45;
   color: var(--muted);
 }
+
+/* ── 질문하기 (Workers AI Q&A) ─────────────────────────── */
+.ask-form {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 0.9rem 1rem;
+}
+
+.ask-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin-bottom: 0.45rem;
+}
+
+.ask-input {
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.ask-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.ask-input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.ask-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.ask-count {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-form .btn:disabled,
+.ask-suggestions .kw-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ask-suggestions {
+  margin-top: 0.8rem;
+}
+
+.ask-suggestions .kw-chip {
+  min-height: 44px;
+  text-align: left;
+}
+
+.ask-status,
+.ask-error {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ask-error {
+  color: #b42318;
+}
+
+[data-theme='dark'] .ask-error {
+  color: #ff9b8f;
+}
+
+.ask-answer {
+  margin-top: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.05rem;
+}
+
+.ask-answer[data-mode='fallback'] {
+  border-left-color: var(--gold);
+}
+
+.ask-answer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.ask-mode {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.ask-mode-ai {
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.ask-mode-fallback {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.ask-question {
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.ask-text {
+  white-space: pre-line;
+  font-size: 0.97rem;
+  line-height: 1.7;
+  margin-bottom: 0.8rem;
+}
+
+.ask-note {
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.55;
+}

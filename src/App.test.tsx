@@ -522,4 +522,48 @@ describe('<App />', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+  it('질문하기 탭: 추천 질문 칩을 누르면 API 가 없을 때도(로컬) 내장 데이터 답변 카드를 보여준다', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+    const user = userEvent.setup();
+    setUrl('/?tab=ask');
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1, name: '유도 질문하기' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: '최근 바뀐 IJF 반칙/지도 기준 알려줘' }));
+
+    const card = await screen.findByTestId('ask-answer');
+    expect(fetchSpy).toHaveBeenCalledWith('/api/ask', expect.objectContaining({ method: 'POST' }));
+    expect(card.getAttribute('data-mode')).toBe('fallback');
+    expect(within(card).getByText('앱 자료 요약')).toBeTruthy();
+    expect(within(card).getByText(/IJF 규칙 자료/)).toBeTruthy();
+    expect(within(card).getAllByRole('link').length).toBeGreaterThan(0);
+  });
+
+  it('질문하기 탭: AI 답변을 받으면 AI 배지와 함께 보여주고, 429 는 안내 문구로 알린다', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ answer: '이번 달 경기도 대회는 2개예요.', mode: 'ai', sources: [] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: '질문이 너무 잦아요. 1분 뒤에 다시 시도해 주세요.' }), { status: 429 }),
+      );
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '질문하기' }));
+    expect(window.location.search).toContain('tab=ask');
+
+    await user.type(screen.getByLabelText('궁금한 점을 적어 주세요'), '경기도 대회');
+    await user.click(screen.getByRole('button', { name: '질문 보내기' }));
+    const card = await screen.findByTestId('ask-answer');
+    expect(within(card).getByText('AI 답변')).toBeTruthy();
+    expect(within(card).getByText('이번 달 경기도 대회는 2개예요.')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: '질문 보내기' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('1분 뒤에');
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
 });

@@ -4,6 +4,7 @@ import { TabNav } from './components/TabNav';
 import { ScheduleTab } from './components/ScheduleTab';
 import { RulesTab } from './components/RulesTab';
 import { GiftTab } from './components/GiftTab';
+import { AskTab } from './components/AskTab';
 import { SettingsPanel } from './components/SettingsPanel';
 import { InstallBanner, InstallGuideSheet, useInstallPrompt } from './components/InstallPrompt';
 import type { TabId } from './types';
@@ -37,7 +38,7 @@ import {
 function readTabFromUrl(): TabId {
   if (typeof window === 'undefined') return 'schedule';
   const t = new URLSearchParams(window.location.search).get('tab');
-  if (t === 'rules' || t === 'schedule') return t;
+  if (t === 'rules' || t === 'schedule' || t === 'ask') return t;
   // 'gift' 는 기존 공유 링크 호환용, 'share' 는 새 탭 이름(공유·설치)
   if (t === 'gift' || t === 'share') return 'gift';
   return 'schedule';
@@ -172,6 +173,7 @@ export default function App() {
         <InstallBanner install={install} />
         {tab === 'schedule' && <ScheduleTab today={today} />}
         {tab === 'rules' && <RulesTab />}
+        {tab === 'ask' && <AskTab today={today} />}
         {tab === 'gift' && (
           <GiftTab
             profile={profile}
