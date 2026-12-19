@@ -57,7 +57,7 @@ export interface RuleChange {
   sources: SourceLink[];
 }
 
-export type TabId = 'schedule' | 'rules' | 'gift';
+export type TabId = 'schedule' | 'rules' | 'ask' | 'gift';
 
 /** 자동 수집 파이프라인 상태 (sync-meta.json) */
 export type SyncSourceStatus = 'ok' | 'degraded' | 'error';

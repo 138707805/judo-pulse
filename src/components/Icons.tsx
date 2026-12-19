@@ -161,3 +161,12 @@ export function SettingsIcon(props: IconProps) {
   );
 }
 
+
+export function ChatIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16h-6.5L6 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7Z" />
+      <path d="M10 8.6a2 2 0 1 1 2.6 1.9c-.4.15-.6.5-.6.9v.3M12 13.4h.01" />
+    </svg>
+  );
+}
