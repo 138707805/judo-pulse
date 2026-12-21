@@ -101,7 +101,7 @@ describe('대회 일정 데이터', () => {
   });
 
   it('상반기 국내 일정에는 대한유도회 공지 링크가 있다', () => {
-    const donghae = EVENTS.find((e) => e.name.includes('동트는 동해'));
+    const donghae = EVENTS.find((e) => e.name.includes('2027 동트는 동해')); // 2026년 11월 대회(스포츠다이어리 수집)와 구분
     const sacheon = EVENTS.find((e) => e.name.includes('사천우주항공컵'));
     expect(donghae?.url).toContain('judo.sports.or.kr');
     expect(donghae?.start).toBe('2027-01-16');

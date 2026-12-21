@@ -28,6 +28,12 @@ export const OFFICIAL_SOURCES: SourceGroup[] = [
     ],
   },
   {
+    id: 'sportsdiary',
+    organization: '스포츠다이어리 유도',
+    role: '대한유도회·초중고연맹·대학연맹·시도대회·체전 달력 (대회 기간·장소·참가신청 기간)',
+    links: [{ label: '대회일정/결과', url: 'https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp' }],
+  },
+  {
     id: 'yusulga',
     organization: '유술가들',
     role: '경기도·시군 유도 대회 일정 (지난 대회 포함)',
@@ -53,6 +59,14 @@ export const OFFICIAL_SOURCES: SourceGroup[] = [
         label: '제50회 추계 경기도회장배 유도대회',
         url: 'https://judowang.com/gyeonggi-autumn-president-cup-judo-2026-schedule/',
       },
+    ],
+  },
+  {
+    id: 'google-news',
+    organization: '구글 뉴스',
+    role: '유도 대회 소식 (여러 언론사 기사 제목·링크 자동 수집)',
+    links: [
+      { label: '유도대회 뉴스 검색', url: 'https://news.google.com/search?q=%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C&hl=ko&gl=KR&ceid=KR:ko' },
     ],
   },
   {

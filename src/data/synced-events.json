@@ -1,7 +1,41 @@
 {
-  "syncedAt": "2026-12-21T00:18:08.379Z",
+  "syncedAt": "2026-12-21T12:05:15.150Z",
   "syncedDateKst": "2026-12-21",
   "events": [
+    {
+      "id": "sd-558",
+      "name": "2026 제29회 광명시장배 겸 회장배 유도대회",
+      "start": "2026-08-08",
+      "end": "2026-08-08",
+      "place": "광명시민체육관",
+      "category": "lifestyle",
+      "scope": "gyeonggi",
+      "kind": "경기도 시·군 · 생활체육",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.07.13 ~ 2026.07.17 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-08-08",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-559",
+      "name": "제16회 의정부시장기체육대축전 유도대회",
+      "start": "2026-09-12",
+      "end": "2026-09-12",
+      "place": "경민대학교 기념관",
+      "category": "domestic",
+      "scope": "gyeonggi",
+      "kind": "경기도 시·군",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.07.20 ~ 2026.08.24 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-09-12",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
     {
       "id": "yusulga-g-20261010-d5a0c0",
       "name": "2026년 제2회 성남시장배 유도대회",
@@ -20,7 +54,13 @@
       "urlLabel": "유술가들 대회 정보",
       "verifiedAt": "2026-12-21",
       "sourceId": "yusulga-gyeonggi",
-      "sourceName": "유술가들"
+      "sourceName": "유술가들",
+      "extraLinks": [
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-10"
+        }
+      ]
     },
     {
       "id": "yusulga-g-20261011-e4872a",
@@ -40,7 +80,62 @@
       "urlLabel": "유술가들 대회 정보",
       "verifiedAt": "2026-12-21",
       "sourceId": "yusulga-gyeonggi",
-      "sourceName": "유술가들"
+      "sourceName": "유술가들",
+      "extraLinks": [
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-11"
+        }
+      ]
+    },
+    {
+      "id": "sd-526",
+      "name": "제107회 전국체육대회",
+      "start": "2026-10-16",
+      "end": "2026-10-21",
+      "place": "남녕고등학교 체육관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "전국대회",
+      "organizer": "대한체육회",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-16",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-566",
+      "name": "제54회 YMCA 전국어린이유도대회",
+      "start": "2026-10-24",
+      "end": "2026-10-25",
+      "place": "양구청춘체육관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "전국대회",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.09.28 ~ 2026.10.08 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-24",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-580",
+      "name": "제56회 전국소년체육대회 및 제108회 전국체육대회 대비 평가대회",
+      "start": "2026-10-30",
+      "end": "2026-10-30",
+      "place": "안병근올림픽기념유도관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "시·도 대회",
+      "organizer": "시·도 유도회·지역 단체",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-30",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
     },
     {
       "id": "yusulga-g-20261031-8239cf",
@@ -60,7 +155,47 @@
       "urlLabel": "유술가들 대회 정보",
       "verifiedAt": "2026-12-21",
       "sourceId": "yusulga-gyeonggi",
-      "sourceName": "유술가들"
+      "sourceName": "유술가들",
+      "extraLinks": [
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-31"
+        }
+      ]
+    },
+    {
+      "id": "sd-569",
+      "name": "2026 춘천시회장배 생활체육유도대회",
+      "start": "2026-10-31",
+      "end": "2026-10-31",
+      "place": "강원생명과학고등학교",
+      "category": "lifestyle",
+      "scope": "national",
+      "kind": "시·도 대회 · 생활체육",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.10.06 ~ 2026.10.15 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-31",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-527",
+      "name": "2026 순천만국가정원컵전국유도대회(2027년 1차 국가대표 선발전 겸)",
+      "start": "2026-11-05",
+      "end": "2026-11-10",
+      "place": "순천팔마체육관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "전국대회",
+      "organizer": "대한유도회",
+      "deadline": "참가신청 2026.10.01 ~ 2026.10.12 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-05",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
     },
     {
       "id": "yusulga-g-20261107-6e076e",
@@ -80,7 +215,13 @@
       "urlLabel": "유술가들 대회 정보",
       "verifiedAt": "2026-12-21",
       "sourceId": "yusulga-gyeonggi",
-      "sourceName": "유술가들"
+      "sourceName": "유술가들",
+      "extraLinks": [
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-07"
+        }
+      ]
     },
     {
       "id": "yusulga-g-20261107-885cc6",
@@ -100,7 +241,115 @@
       "urlLabel": "유술가들 대회 정보",
       "verifiedAt": "2026-12-21",
       "sourceId": "yusulga-gyeonggi",
-      "sourceName": "유술가들"
+      "sourceName": "유술가들",
+      "extraLinks": [
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-07"
+        }
+      ]
+    },
+    {
+      "id": "sd-570",
+      "name": "제3회 세종특별자치시 회장기 유도대회",
+      "start": "2026-11-07",
+      "end": "2026-11-07",
+      "place": "농어민문화체육센터",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "시·도 대회",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.10.07 ~ 2026.10.23 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-07",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-574",
+      "name": "2026 충청북도 교육감기 유도대회",
+      "start": "2026-11-14",
+      "end": "2026-11-14",
+      "place": "청주유도회관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "시·도 대회",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.10.09 ~ 2026.10.21 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-14",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-577",
+      "name": "2026년 대전광역시 시장기 유도대회",
+      "start": "2026-11-14",
+      "end": "2026-11-14",
+      "place": "한밭체육관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "시·도 대회",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.10.19 ~ 2026.11.04 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-14",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-576",
+      "name": "제56회 전국소년체육대회 1차 선발전",
+      "start": "2026-11-14",
+      "end": "2026-11-14",
+      "place": "청주유도회관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "시·도 대회",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.10.09 ~ 2026.10.21 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-14",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-575",
+      "name": "제67회 추계 도내 개인유도선수권대회",
+      "start": "2026-11-14",
+      "end": "2026-11-14",
+      "place": "청주유도회관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "시·도 대회",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.10.09 ~ 2026.10.21 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-14",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-528",
+      "name": "2026 동트는 동해 생활체육전국유도대회",
+      "start": "2026-11-21",
+      "end": "2026-11-22",
+      "place": "동해체육관",
+      "category": "lifestyle",
+      "scope": "national",
+      "kind": "전국대회 · 생활체육",
+      "organizer": "대한유도회",
+      "deadline": "참가신청 2026.09.23 ~ 2026.10.02 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-21",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
     },
     {
       "id": "yusulga-g-20261128-c77531",
@@ -123,6 +372,23 @@
       "sourceName": "유술가들"
     },
     {
+      "id": "sd-584",
+      "name": "2027 경기도민체전 김포시 대표선발전",
+      "start": "2026-11-28",
+      "end": "2026-11-28",
+      "place": "김포시민회관",
+      "category": "domestic",
+      "scope": "gyeonggi",
+      "kind": "경기도 시·군",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.10.25 ~ 2026.11.10 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-28",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
       "id": "yusulga-g-20261128-2a3da0",
       "name": "제1회 화성특례시협회장기 유도대회",
       "start": "2026-11-28",
@@ -140,7 +406,13 @@
       "urlLabel": "유술가들 대회 정보",
       "verifiedAt": "2026-12-21",
       "sourceId": "yusulga-gyeonggi",
-      "sourceName": "유술가들"
+      "sourceName": "유술가들",
+      "extraLinks": [
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-28"
+        }
+      ]
     },
     {
       "id": "yusulga-g-20261128-f36add",
@@ -160,7 +432,30 @@
       "urlLabel": "유술가들 대회 정보",
       "verifiedAt": "2026-12-21",
       "sourceId": "yusulga-gyeonggi",
-      "sourceName": "유술가들"
+      "sourceName": "유술가들",
+      "extraLinks": [
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-28"
+        }
+      ]
+    },
+    {
+      "id": "sd-529",
+      "name": "2026 제주컵 전국유도대회",
+      "start": "2026-11-30",
+      "end": "2026-12-04",
+      "place": "한라체육관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "전국대회",
+      "organizer": "대한유도회",
+      "deadline": "참가신청 2026.11.02 ~ 2026.11.11 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-30",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
     },
     {
       "id": "judowang-gyeonggi-autumn-president-cup-judo-2026-schedule",
@@ -182,6 +477,10 @@
         {
           "label": "유도왕닷컴 안내",
           "url": "https://judowang.com/gyeonggi-autumn-president-cup-judo-2026-schedule/"
+        },
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-12-11"
         }
       ],
       "verifiedAt": "2026-12-06",
@@ -208,11 +507,49 @@
         {
           "label": "유도왕닷컴 안내",
           "url": "https://judowang.com/gyeonggi-governor-cup-judo-2026-schedule/"
+        },
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-12-12"
         }
       ],
       "verifiedAt": "2026-12-15",
       "sourceId": "judowang-gyeonggi",
       "sourceName": "유도왕닷컴"
+    },
+    {
+      "id": "sd-585",
+      "name": "2026 굿뜨래배 충청남도 생활체육 유도대회",
+      "start": "2026-12-12",
+      "end": "2026-12-13",
+      "place": "부여국민체육센터",
+      "category": "lifestyle",
+      "scope": "national",
+      "kind": "시·도 대회 · 생활체육",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.11.18 ~ 2026.11.25 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-12-12",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
+    },
+    {
+      "id": "sd-588",
+      "name": "2026파이널컵전지점유도챔피언십",
+      "start": "2026-12-20",
+      "end": "2026-12-20",
+      "place": "국제대학교 대체육관",
+      "category": "domestic",
+      "scope": "national",
+      "kind": "시·도 대회",
+      "organizer": "시·도 유도회·지역 단체",
+      "deadline": "참가신청 2026.12.06 ~ 2026.12.18 (마감)",
+      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-12-20",
+      "urlLabel": "스포츠다이어리 대회 일정",
+      "verifiedAt": "2026-12-21",
+      "sourceId": "sportsdiary",
+      "sourceName": "스포츠다이어리"
     },
     {
       "id": "kja-20270116-163247",
@@ -230,7 +567,13 @@
       "sourceId": "kja-schedule",
       "sourceName": "대한유도회",
       "deadline": "접수 마감 2026.12.14 13:00",
-      "note": "2026년 동호인 등록 기준 · 대표자회의·추첨 2026. 12. 17.(목) 13:00시"
+      "note": "2026년 동호인 등록 기준 · 대표자회의·추첨 2026. 12. 17.(목) 13:00시",
+      "extraLinks": [
+        {
+          "label": "스포츠다이어리 대회 일정",
+          "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2027-01-16"
+        }
+      ]
     },
     {
       "id": "kja-20270123-174068",
@@ -249,6 +592,72 @@
       "verifiedAt": "2026-12-21",
       "sourceId": "kja-notices",
       "sourceName": "대한유도회"
+    },
+    {
+      "id": "ijf-cont_open_mar2027",
+      "name": "Casablanca African Open 2027",
+      "start": "2027-01-23",
+      "end": "2027-01-24",
+      "place": "Casablanca (Morocco)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_mar2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_bul2027",
+      "name": "Sofia European Open 2027",
+      "start": "2027-01-30",
+      "end": "2027-01-31",
+      "place": "Sofia (Bulgaria)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_bul2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_tun2027",
+      "name": "Tunis African Open 2027",
+      "start": "2027-01-30",
+      "end": "2027-01-31",
+      "place": "Tunis (Tunisia)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_tun2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
     },
     {
       "id": "ijf-gs_fra2027",
@@ -273,6 +682,28 @@
       "sourceName": "IJF"
     },
     {
+      "id": "ijf-cont_open_slo2027",
+      "name": "Ljubljana European Open 2027",
+      "start": "2027-02-13",
+      "end": "2027-02-14",
+      "place": "Ljubljana (Slovenia)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_slo2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
       "id": "ijf-gs_aze2027",
       "name": "Baku Grand Slam 2027",
       "start": "2027-02-19",
@@ -283,6 +714,50 @@
       "kind": "그랜드슬램",
       "organizer": "IJF",
       "url": "https://ijf.org/events/gs_aze2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_pan2027",
+      "name": "Panama Panamerican Open 2027",
+      "start": "2027-02-27",
+      "end": "2027-02-28",
+      "place": "Panama City (Panama)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_pan2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_pol2027",
+      "name": "Warsaw European Open 2027",
+      "start": "2027-02-27",
+      "end": "2027-02-28",
+      "place": "Warsaw (Poland)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_pol2027",
       "urlLabel": "IJF 대회 페이지",
       "extraLinks": [
         {
@@ -339,6 +814,28 @@
       "sourceName": "IJF"
     },
     {
+      "id": "ijf-cont_open_par2027",
+      "name": "Asuncion Panamerican Open 2027",
+      "start": "2027-03-20",
+      "end": "2027-03-21",
+      "place": "Asuncion (Paraguay)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_par2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
       "id": "ijf-gs_geo2027",
       "name": "Tbilisi Grand Slam 2027",
       "start": "2027-03-26",
@@ -361,6 +858,28 @@
       "sourceName": "IJF"
     },
     {
+      "id": "ijf-cont_open_egy2027",
+      "name": "Cairo African Open 2027",
+      "start": "2027-03-27",
+      "end": "2027-03-28",
+      "place": "Cairo (Egypt)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_egy2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
       "id": "ijf-pjc_sen2027",
       "name": "Panamerican Senior Championships 2027 Individuals",
       "start": "2027-04-08",
@@ -371,6 +890,28 @@
       "kind": "대륙선수권",
       "organizer": "IJF",
       "url": "https://ijf.org/events/pjc_sen2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_cup_jun_kgz2027",
+      "name": "Bishkek Junior Asian Cup 2027",
+      "start": "2027-04-11",
+      "end": "2027-04-12",
+      "place": "Bishkek (Kyrgyzstan)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈컵 (주니어)",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_cup_jun_kgz2027",
       "urlLabel": "IJF 대회 페이지",
       "extraLinks": [
         {
@@ -449,6 +990,50 @@
       "sourceName": "IJF"
     },
     {
+      "id": "ijf-cont_open_esp2027",
+      "name": "Benidorm European Open 2027",
+      "start": "2027-04-24",
+      "end": "2027-04-25",
+      "place": "Benidorm (Spain)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_esp2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_cup_jun_uzb2027",
+      "name": "Tashkent Junior Asian Cup 2027",
+      "start": "2027-04-24",
+      "end": "2027-04-25",
+      "place": "Tashkent (Uzbekistan)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈컵 (주니어)",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_cup_jun_uzb2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
       "id": "ijf-gs_tjk2027",
       "name": "Dushanbe Grand Slam 2027",
       "start": "2027-04-30",
@@ -459,6 +1044,28 @@
       "kind": "그랜드슬램",
       "organizer": "IJF",
       "url": "https://ijf.org/events/gs_tjk2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_est2027",
+      "name": "Tartu European Open 2027",
+      "start": "2027-05-22",
+      "end": "2027-05-23",
+      "place": "Tartu (Estonia)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_est2027",
       "urlLabel": "IJF 대회 페이지",
       "extraLinks": [
         {
@@ -515,6 +1122,50 @@
       "sourceName": "IJF"
     },
     {
+      "id": "ijf-cont_open_gua2027",
+      "name": "Guatemala Panamerican Open 2027",
+      "start": "2027-06-26",
+      "end": "2027-06-27",
+      "place": "Guatemala (Guatemala)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_gua2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_rsa2027",
+      "name": "Johannesburg African Open 2027",
+      "start": "2027-06-26",
+      "end": "2027-06-27",
+      "place": "Johannesburg (South Africa)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_rsa2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
       "id": "ijf-gp_chn2027",
       "name": "Qingdao Grand Prix 2027",
       "start": "2027-07-02",
@@ -537,6 +1188,116 @@
       "sourceName": "IJF"
     },
     {
+      "id": "ijf-jua_jun2027",
+      "name": "Asian Junior Championships Individuals 2027",
+      "start": "2027-07-03",
+      "end": "2027-07-04",
+      "place": "Tashkent (Uzbekistan)",
+      "category": "international",
+      "scope": "national",
+      "kind": "대륙선수권 (청소년)",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/jua_jun2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_tpe2026",
+      "name": "Taipei Asian Open 2027",
+      "start": "2027-07-10",
+      "end": "2027-07-11",
+      "place": "TBD (Chinese Taipei)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_tpe2026",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_cup_jun_hkg2027",
+      "name": "Hong Kong Junior Asian Cup 2027",
+      "start": "2027-07-17",
+      "end": "2027-07-18",
+      "place": "Hong Kong (Hong Kong, China)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈컵 (주니어)",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_cup_jun_hkg2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_bih2027",
+      "name": "Sarajevo European Open 2027",
+      "start": "2027-07-17",
+      "end": "2027-07-18",
+      "place": "Sarajevo (Bosnia and Herzegovina)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_bih2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_cup_jun_mac2027",
+      "name": "Macau Junior Asian Cup 2027",
+      "start": "2027-07-25",
+      "end": "2027-07-26",
+      "place": "Macau (Macau, China)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈컵 (주니어)",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_cup_jun_mac2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
       "id": "ijf-oju_sen2027",
       "name": "Pacific Games Oceania Senior Championships 2027 Individuals",
       "start": "2027-07-27",
@@ -547,6 +1308,28 @@
       "kind": "종합경기대회",
       "organizer": "IJF",
       "url": "https://ijf.org/events/oju_sen2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_mne2027",
+      "name": "Podgorica European Open 2027",
+      "start": "2027-07-31",
+      "end": "2027-08-01",
+      "place": "Podgorica (Montenegro)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_mne2027",
       "urlLabel": "IJF 대회 페이지",
       "extraLinks": [
         {
@@ -603,6 +1386,28 @@
       "sourceName": "IJF"
     },
     {
+      "id": "ijf-cont_open_dom2027",
+      "name": "Santo Domingo Panamerican Open 2027",
+      "start": "2027-08-03",
+      "end": "2027-08-04",
+      "place": "Santo Domingo (Dominican Republic)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_dom2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
       "id": "ijf-gs_sui2027",
       "name": "Lausanne Grand Slam 2027",
       "start": "2027-08-27",
@@ -635,6 +1440,50 @@
       "kind": "그랑프리",
       "organizer": "IJF",
       "url": "https://ijf.org/events/gp_per2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_per2027",
+      "name": "Lima Panamerican Open 2027",
+      "start": "2027-09-21",
+      "end": "2027-09-21",
+      "place": "Lima (Peru)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_per2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_arg2027",
+      "name": "Rosario Panamerican Open 2027",
+      "start": "2027-09-25",
+      "end": "2027-09-26",
+      "place": "Rosario (Argentina)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_arg2027",
       "urlLabel": "IJF 대회 페이지",
       "extraLinks": [
         {
@@ -691,6 +1540,28 @@
       "sourceName": "IJF"
     },
     {
+      "id": "ijf-cont_open_cze2027",
+      "name": "Prague European Open 2027",
+      "start": "2027-10-16",
+      "end": "2027-10-17",
+      "place": "Prague (Czechia)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_cze2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
       "id": "ijf-gs_uae2027",
       "name": "Abu Dhabi Grand Slam 2027",
       "start": "2027-10-22",
@@ -701,6 +1572,94 @@
       "kind": "그랜드슬램",
       "organizer": "IJF",
       "url": "https://ijf.org/events/gs_uae2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_alg2027",
+      "name": "Algiers African Open 2027",
+      "start": "2027-10-30",
+      "end": "2027-10-31",
+      "place": "Algiers (Algeria)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_alg2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_usa2027",
+      "name": "Florida Panamerican Open 2027",
+      "start": "2027-10-30",
+      "end": "2027-10-31",
+      "place": "Gainesville Florida (United States of America)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_usa2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_can2027",
+      "name": "Montreal Panamerican Open 2027",
+      "start": "2027-11-06",
+      "end": "2027-11-07",
+      "place": "Montreal (Canada)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_can2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_ita2027",
+      "name": "Rome European Open 2027",
+      "start": "2027-11-06",
+      "end": "2027-11-07",
+      "place": "Rome (Italy)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_ita2027",
       "urlLabel": "IJF 대회 페이지",
       "extraLinks": [
         {
@@ -735,6 +1694,50 @@
       "sourceName": "IJF"
     },
     {
+      "id": "ijf-cont_open_cmr2027",
+      "name": "Yaounde African Open 2027",
+      "start": "2027-11-20",
+      "end": "2027-11-21",
+      "place": "Yaounde (Cameroon)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_cmr2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_civ2027",
+      "name": "Abidjan African Open 2027",
+      "start": "2027-11-27",
+      "end": "2027-11-28",
+      "place": "Abidjan (Côte d'Ivoire)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_civ2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
       "id": "ijf-gs_jpn2027",
       "name": "Tokyo Grand Slam 2027",
       "start": "2027-12-04",
@@ -745,6 +1748,28 @@
       "kind": "그랜드슬램",
       "organizer": "IJF",
       "url": "https://ijf.org/events/gs_jpn2027",
+      "urlLabel": "IJF 대회 페이지",
+      "extraLinks": [
+        {
+          "label": "IJF 2027 캘린더(PDF)",
+          "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
+        }
+      ],
+      "verifiedAt": "2026-12-21",
+      "sourceId": "ijf-competitions",
+      "sourceName": "IJF"
+    },
+    {
+      "id": "ijf-cont_open_hkg2027",
+      "name": "Hong Kong Asian Open 2027",
+      "start": "2027-12-11",
+      "end": "2027-12-12",
+      "place": "Kowloon (Hong Kong, China)",
+      "category": "international",
+      "scope": "national",
+      "kind": "컨티넨탈 오픈",
+      "organizer": "IJF",
+      "url": "https://ijf.org/events/cont_open_hkg2027",
       "urlLabel": "IJF 대회 페이지",
       "extraLinks": [
         {

@@ -32,7 +32,7 @@ jobs:
       - name: 의존성 설치
         run: npm ci
 
-      - name: 유도 데이터 자동 수집 (대한유도회·유술가들·유도왕닷컴·IJF·경기도)
+      - name: 유도 데이터 자동 수집 (대한유도회·스포츠다이어리·유술가들·유도왕닷컴·IJF·경기도·뉴스)
         run: node scripts/sync-judo-data.mjs
 
       - name: 단위·컴포넌트 테스트
@@ -56,11 +56,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- src/data/synced-events.json src/data/sync-meta.json; then
+          if git diff --quiet -- src/data/synced-events.json src/data/sync-meta.json src/data/synced-news.json; then
             echo "자동 수집 데이터 변경 없음"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git add src/data/synced-events.json src/data/sync-meta.json
+            git add src/data/synced-events.json src/data/sync-meta.json src/data/synced-news.json
             git commit -m "chore(data): 유도 대회 자동 수집 $(date -u +%Y-%m-%d) [skip ci]"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"

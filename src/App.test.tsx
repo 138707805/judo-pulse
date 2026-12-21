@@ -522,6 +522,30 @@ describe('<App />', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+  it('대회 일정 탭: 자동 수집한 대회 소식을 보여주고 더 보기로 펼친다', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const section = screen.getByTestId('news-section');
+    expect(within(section).getByRole('heading', { name: '대회 소식' })).toBeTruthy();
+    const links = within(section).getAllByRole('link');
+    expect(links).toHaveLength(6);
+    for (const a of links) {
+      expect(a.getAttribute('href')).toMatch(/^https?:\/\//);
+      expect(a.getAttribute('target')).toBe('_blank');
+      expect(a.getAttribute('rel')).toContain('noopener');
+    }
+    const more = within(section).getByRole('button', { name: /소식 더 보기/ });
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    await user.click(more);
+    expect(within(section).getAllByRole('link').length).toBeGreaterThan(6);
+    expect(within(section).getByRole('button', { name: '소식 접기' }).getAttribute('aria-expanded')).toBe('true');
+    // 설정의 수집 상태에도 새 출처가 보인다
+    await user.click(screen.getAllByRole('button', { name: /설정/ })[0]);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByTestId('sync-source-sportsdiary')).toBeTruthy();
+    expect(within(dialog).getByTestId('sync-source-google-news')).toBeTruthy();
+  });
+
   it('질문하기 탭: 추천 질문 칩을 누르면 API 가 없을 때도(로컬) 내장 데이터 답변 카드를 보여준다', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
     const user = userEvent.setup();

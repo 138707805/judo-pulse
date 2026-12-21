@@ -6,13 +6,18 @@
  *  1. 대한유도회 대회일정 (judo.sports.or.kr / Match/Country) — 연도별 목록 + 공지사항 참가신청 안내
  *  2. 유술가들 (yusulga.com) — 경기도 유도 대회(지난 대회 포함) + 전국 유도 대회(다가오는 대회)
  *  3. 유도왕닷컴 (judowang.com / WP REST) — 경기도 대회 일정 정리 글
- *  4. IJF Competitions API (ijf.org/api/v2/Competitions) — 국제 대회 캘린더
- *  5. IJF Articles API — 규칙 개정 관련 공지 감시
- *  6. 경기도체육회 · 수원시유도회 — 접근성·데이터 확인용(일정 게시 여부 점검)
- *  7. 공식 출처 링크 상태 점검 (src/data/rules.ts · sources.ts 의 URL)
+ *  4. 스포츠다이어리 유도 (judo.sportsdiary.co.kr) — 대한유도회·초중고연맹·대학연맹·시도대회·체전 월별 일정 + 대회 상세
+ *  5. IJF Competitions API (ijf.org/api/v2/Competitions) — 국제 대회 캘린더 (주요 대회 + 컨티넨탈 오픈 + 아시아 대회)
+ *  6. 구글 뉴스 RSS — 유도 대회 관련 기사 제목·링크 (대회 소식)
+ *  7. IJF Articles API — 규칙 개정 관련 공지 감시
+ *  8. 경기도체육회 · 수원시유도회 — 접근성·데이터 확인용(일정 게시 여부 점검)
+ *  9. 공식 출처 링크 상태 점검 (src/data/rules.ts · sources.ts 의 URL)
+ *
+ * 같은 대회가 여러 출처에 있으면 하나로 합치고, 다른 출처 링크는 extraLinks 로 남긴다.
  *
  * 출력
  *  - src/data/synced-events.json : 자동 수집 이벤트 목록
+ *  - src/data/synced-news.json   : 대회 소식(기사 제목·링크)
  *  - src/data/sync-meta.json      : 마지막 수집 시각 · 소스별 상태 · 링크 점검 결과
  *
  * 안전장치
@@ -28,6 +33,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = path.join(ROOT, 'src', 'data');
 const OUT_EVENTS = path.join(DATA_DIR, 'synced-events.json');
 const OUT_META = path.join(DATA_DIR, 'sync-meta.json');
+const OUT_NEWS = path.join(DATA_DIR, 'synced-news.json');
 
 const UA =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
@@ -39,6 +45,25 @@ const YUSULGA_GYEONGGI = `${YUSULGA_BASE}/tournaments/region/%EA%B2%BD%EA%B8%B0/
 const YUSULGA_ALL = `${YUSULGA_BASE}/tournaments?sport=JUDO`;
 const JUDOWANG_REST =
   'https://judowang.com/wp-json/wp/v2/posts?categories=41&per_page=50&_fields=id,date,link,title,slug';
+const SD_BASE = 'https://judo.sportsdiary.co.kr/M_Player';
+const SD_PAGE = `${SD_BASE}/Result/institute-search.asp`;
+/** 스포츠다이어리 달력 색 = 주최 구분 */
+const SD_HOSTS = {
+  '#3987ad': '대한유도회',
+  '#64b636': '한국초중고등학교유도연맹',
+  '#d38c1a': '한국대학유도연맹',
+  '#495c6b': '시·도 유도회·지역 단체',
+};
+const SD_LOCAL_COLOR = '#495c6b';
+const SD_MONTHS_BACK = 5;
+const SD_MONTHS_AHEAD = 12;
+/** 전국 대회는 지난 대회를 며칠 전까지 유지할지 */
+const NATIONAL_PAST_WINDOW_DAYS = 60;
+const GYEONGGI_NAME =
+  /경기도|수원|성남|고양|용인|부천|안산|안양|남양주|화성|평택|의정부|시흥|파주|김포|광명|군포|이천|양주|오산|구리|안성|포천|의왕|하남|여주|양평|동두천|과천|가평|연천/;
+const NEWS_QUERIES = ['유도대회', '유도 대회 개최', '생활체육 유도대회', '유도 그랜드슬램'];
+const NEWS_WINDOW_DAYS = 45;
+const NEWS_MAX = 40;
 const IJF_COMPETITIONS = 'https://ijf.org/api/v2/Competitions';
 const IJF_ARTICLES = 'https://ijf.org/api/v2/Articles?limit=50';
 
@@ -123,6 +148,38 @@ function dedupeKey(event) {
 
 function rangesOverlap(a, b) {
   return a.start <= b.end && b.start <= a.end;
+}
+
+/** 출처마다 다른 표기를 비교하기 위한 핵심 이름: 괄호 부연·회차·연도·'유도'·'대회' 를 뺀다 */
+export function coreName(name) {
+  return normName(
+    String(name ?? '')
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/제\s*\d+\s*회|\d{4}\s*(?:년도|년)?/g, ' ')
+      .replace(/유도|대회/g, ' '),
+  );
+}
+
+function nameContains(a, b) {
+  return Boolean(a && b) && (a === b || (Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))));
+}
+
+function commonPrefixLength(a, b) {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
+  return i;
+}
+
+/**
+ * 기간이 겹치고 이름이 사실상 같으면 같은 대회.
+ * 같은 날·같은 장소에서 이름 앞부분이 같은 경우도 같은 대회로 본다 (화성특례시협회장기 = 화성특례시회장배).
+ */
+export function isSameEvent(a, b) {
+  if (!rangesOverlap(a, b)) return false;
+  const ca = coreName(a.name);
+  const cb = coreName(b.name);
+  if (nameContains(ca, cb) || nameContains(normName(a.name), normName(b.name))) return true;
+  return a.start === b.start && nameContains(normName(a.place), normName(b.place)) && commonPrefixLength(ca, cb) >= 5;
 }
 
 async function fetchText(url, options = {}) {
@@ -901,7 +958,198 @@ async function syncJudowangGyeonggi(today, log) {
   }
 }
 
-// ───────────────────────────── 4. IJF ─────────────────────────────
+// ───────────────────────────── 4. 스포츠다이어리 ─────────────────────────────
+
+/** "2026년 11월 30일 (월) ~ 12월 04일 (금) (5일간)" → { start, end } */
+export function parseKoreanRange(text) {
+  const [a, b = ''] = String(text ?? '').split('~');
+  const s = a.match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/);
+  if (!s) return null;
+  const start = isoDate(Number(s[1]), Number(s[2]), Number(s[3]));
+  const e = b.match(/(?:(\d{4})년\s*)?(?:(\d{1,2})월\s*)?(\d{1,2})일/);
+  if (!e) return { start, end: start };
+  let end = isoDate(Number(e[1] ?? s[1]), Number(e[2] ?? s[2]), Number(e[3]));
+  // 연도 없이 해를 넘기는 기간 (12월 30일 ~ 01월 02일)
+  if (end < start && !e[1]) end = isoDate(Number(s[1]) + 1, Number(e[2] ?? s[2]), Number(e[3]));
+  return { start, end: end >= start ? end : start };
+}
+
+/** 대회 상세 팝업(select/institute_select.asp) → 이름·장소·기간·참가신청 기간 */
+export function parseSportsDiaryDetail(html) {
+  const pick = (re) => cleanText(html.match(re)?.[1] ?? '');
+  return {
+    name: pick(/<h2>([\s\S]*?)<\/h2>/),
+    place: pick(/<dt class="place">[\s\S]*?<dd>([\s\S]*?)<\/dd>/),
+    term: parseKoreanRange(pick(/<dt class="term">[\s\S]*?<dd>([\s\S]*?)<\/dd>/)),
+    request: parseKoreanRange(pick(/<dt class="request">[\s\S]*?<dd>([\s\S]*?)<\/dd>/)),
+  };
+}
+
+/** 월별 달력 JSON 항목(+상세) → 앱 이벤트. 달력의 end 는 다음 날(배타)이라 상세 기간을 우선한다. */
+export function buildSportsDiaryEvent(item, detail, today) {
+  const name = cleanText(detail?.name || item.title);
+  const start = detail?.term?.start ?? item.start;
+  const calEnd = item.end > item.start ? addDays(item.end, -1) : item.start;
+  const end = detail?.term?.end ?? calEnd;
+  if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(start ?? '') || !(end >= start)) return null;
+  const isGyeonggi = GYEONGGI_NAME.test(name) && !/전국/.test(name);
+  const isLifestyle = item.EnterType === 'A' || /생활체육|동호인|동호회/.test(name);
+  // 체전 선발전·평가대회는 시·도 단위 행사라 전국대회로 올리지 않는다
+  const isQualifier = /선발|평가|대비/.test(name);
+  const host =
+    /전국체육대회|소년체육대회/.test(name) && !isQualifier ? '대한체육회' : (SD_HOSTS[item.color] ?? '주최 측 공고');
+  const isLocal = item.color === SD_LOCAL_COLOR && !(/전국/.test(name) && !isQualifier);
+  const scale = isGyeonggi ? '경기도 시·군' : isLocal ? '시·도 대회' : '전국대회';
+  const req = detail?.request;
+  const dot = (iso) => iso.replace(/-/g, '.');
+  return {
+    id: `sd-${item.id}`,
+    name,
+    start,
+    end,
+    place: detail?.place || '장소 미정',
+    category: isLifestyle ? 'lifestyle' : 'domestic',
+    scope: isGyeonggi ? 'gyeonggi' : 'national',
+    kind: isLifestyle ? `${scale} · 생활체육` : scale,
+    organizer: host,
+    deadline: req ? `참가신청 ${dot(req.start)} ~ ${dot(req.end)}${req.end < today ? ' (마감)' : ''}` : undefined,
+    url: `${SD_PAGE}?SearchDate=${start}`,
+    urlLabel: '스포츠다이어리 대회 일정',
+    verifiedAt: today,
+    sourceId: 'sportsdiary',
+    sourceName: '스포츠다이어리',
+  };
+}
+
+async function syncSportsDiary(today, log) {
+  const name = '스포츠다이어리 — 대한유도회·연맹·시도 대회';
+  try {
+    const [y, m] = today.split('-').map(Number);
+    const months = [];
+    for (let i = -SD_MONTHS_BACK; i <= SD_MONTHS_AHEAD; i += 1) {
+      const d = new Date(Date.UTC(y, m - 1 + i, 1));
+      months.push(`${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}`);
+    }
+    const post = (path_, body) => fetchText(`${SD_BASE}/${path_}`, { method: 'POST', body, headers: { referer: SD_PAGE } });
+    const lists = await mapLimit(months, 3, async (month) => {
+      const text = (await post('Result/institute-search_json.asp', `GameYear=${month.slice(0, 4)}&match_month=${month}&EnterType=`)).trim();
+      // 일정이 없는 달은 "]" 만 돌려준다
+      return text.startsWith('[') ? JSON.parse(text) : [];
+    });
+    const byId = new Map();
+    for (const item of lists.flat()) if (item?.id && item.title && item.start) byId.set(String(item.id), item);
+    const gyeonggiCut = addDays(today, -GYEONGGI_PAST_WINDOW_DAYS);
+    const nationalCut = addDays(today, -NATIONAL_PAST_WINDOW_DAYS);
+    const wanted = [...byId.values()].filter((item) => {
+      const cut = GYEONGGI_NAME.test(item.title) && !/전국/.test(item.title) ? gyeonggiCut : nationalCut;
+      return (item.end || item.start) >= cut;
+    });
+    let detailFails = 0;
+    const events = (
+      await mapLimit(wanted, 4, async (item) => {
+        let detail = null;
+        try {
+          detail = parseSportsDiaryDetail(
+            await post('select/institute_select.asp', `GameTitleIDX=${item.id}&Crs_color=${encodeURIComponent(item.color ?? '')}`),
+          );
+        } catch {
+          detailFails += 1;
+        }
+        return buildSportsDiaryEvent(item, detail, today);
+      })
+    ).filter(Boolean);
+    log(`  sportsdiary: ${months.length}개월 달력 ${byId.size}건 → ${events.length}건 (상세 실패 ${detailFails})`);
+    return {
+      events,
+      source: {
+        id: 'sportsdiary',
+        name,
+        url: SD_PAGE,
+        status: 'ok',
+        count: events.length,
+        fetchedAt: new Date().toISOString(),
+        note: `${months[0]}~${months.at(-1)} 달력 ${byId.size}건 중 예정·최근 ${events.length}건 상세 확인${detailFails ? ` (상세 실패 ${detailFails}건은 달력 날짜만)` : ''}`,
+      },
+    };
+  } catch (err) {
+    return { events: null, source: makeErrorSource('sportsdiary', name, SD_PAGE, err) };
+  }
+}
+
+// ───────────────────────────── 5. 구글 뉴스 (대회 소식) ─────────────────────────────
+
+const NEWS_TITLE_OK = /유도/;
+const NEWS_TITLE_EVENT = /대회|선수권|체전|그랜드슬램|그랑프리|마스터스|컵|장배|장기/;
+const NEWS_TITLE_NOISE = /미사일|유도탄|유도등|분만|유도제|유도선|유도무기|유도장치|자기유도|전자기/;
+
+/** 구글 뉴스 RSS → [{ title, source, url, publishedAt }] (유도 대회 관련 제목만) */
+export function parseNewsRss(xml) {
+  const items = [];
+  for (const block of String(xml ?? '').match(/<item>[\s\S]*?<\/item>/g) ?? []) {
+    const pick = (tag) => cleanText(block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))?.[1] ?? '');
+    const source = pick('source');
+    const rawTitle = pick('title');
+    const title = source && rawTitle.endsWith(` - ${source}`) ? rawTitle.slice(0, -source.length - 3) : rawTitle;
+    const url = pick('link');
+    const date = new Date(pick('pubDate'));
+    if (!title || !/^https?:\/\//.test(url) || Number.isNaN(date.getTime())) continue;
+    if (!NEWS_TITLE_OK.test(title) || !NEWS_TITLE_EVENT.test(title) || NEWS_TITLE_NOISE.test(title)) continue;
+    items.push({ title, source, url, publishedAt: date.toISOString() });
+  }
+  return items;
+}
+
+/** 최신순 정렬, 같은 기사(제목 앞부분 동일)는 하나만, 기간·개수 제한 */
+export function pickNews(items, nowMs, max = NEWS_MAX) {
+  const cut = nowMs - NEWS_WINDOW_DAYS * 86_400_000;
+  const seen = new Set();
+  const out = [];
+  for (const it of [...items].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))) {
+    const key = normName(it.title).slice(0, 18);
+    if (Date.parse(it.publishedAt) < cut || seen.has(key)) continue;
+    seen.add(key);
+    out.push(it);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+async function syncNews(now, log) {
+  const url = `https://news.google.com/search?q=${encodeURIComponent(NEWS_QUERIES[0])}&hl=ko&gl=KR&ceid=KR:ko`;
+  const name = '구글 뉴스 — 유도 대회 소식';
+  try {
+    let fails = 0;
+    const lists = await mapLimit(NEWS_QUERIES, 2, async (q) => {
+      try {
+        return parseNewsRss(
+          await fetchText(`https://news.google.com/rss/search?q=${encodeURIComponent(`${q} when:${NEWS_WINDOW_DAYS}d`)}&hl=ko&gl=KR&ceid=KR:ko`),
+        );
+      } catch {
+        fails += 1;
+        return [];
+      }
+    });
+    if (fails === NEWS_QUERIES.length) throw new Error('모든 검색 RSS 요청 실패');
+    const items = pickNews(lists.flat(), now.getTime());
+    log(`  news: 검색 ${NEWS_QUERIES.length}개 → 기사 ${items.length}건`);
+    return {
+      items,
+      source: {
+        id: 'google-news',
+        name,
+        url,
+        status: fails ? 'degraded' : 'ok',
+        count: items.length,
+        fetchedAt: new Date().toISOString(),
+        note: `검색어 ${NEWS_QUERIES.length}개(${NEWS_QUERIES.join(' · ')}) 최근 ${NEWS_WINDOW_DAYS}일 기사 ${items.length}건 — 제목·링크만 수집${fails ? ` (검색 ${fails}개 실패)` : ''}`,
+      },
+    };
+  } catch (err) {
+    return { items: null, source: makeErrorSource('google-news', name, url, err) };
+  }
+}
+
+// ───────────────────────────── 6. IJF ─────────────────────────────
 
 function ijfKind(ev) {
   const name = ev.name ?? '';
@@ -911,8 +1159,21 @@ function ijfKind(ev) {
   if (rank === 'gp') return '그랑프리';
   if (rank === 'mas') return 'IJF 월드투어 · 마스터스';
   if (rank === 'wc') return /Junior/i.test(name) ? '세계주니어선수권' : '세계선수권';
-  if (rank === 'cont_champ') return /Games/i.test(name) ? '종합경기대회' : '대륙선수권';
+  if (rank === 'cont_champ') {
+    if (/Games/i.test(name)) return '종합경기대회';
+    return /junior|cadet|u23/i.test(name) ? '대륙선수권 (청소년)' : '대륙선수권';
+  }
+  if (rank === 'cont_open') return '컨티넨탈 오픈';
+  if (rank === 'cont_cup') return /cadet/i.test(name) ? '컨티넨탈컵 (카뎃)' : /junior/i.test(name) ? '컨티넨탈컵 (주니어)' : '컨티넨탈컵';
+  if (rank === 'kata') return '카타 대회';
   return '국제대회';
+}
+
+/** 주요 대회 외에 함께 싣는 대회: 시니어 랭킹 포인트가 걸린 컨티넨탈 오픈 + 아시아에서 열리는 대회 (훈련캠프·단체전 제외) */
+export function isExtraIjfEvent(ev) {
+  const name = ev.name ?? '';
+  if (ev.isTeams || /mixed\s*team|training\s*camp|\bO?TC\b|\bITC\b/i.test(name)) return false;
+  return ev.rankGroup === 'cont_open' || ev.continentName === 'Asia';
 }
 
 function isMajorIjfEvent(ev) {
@@ -937,8 +1198,9 @@ async function syncIjf(today, log) {
     const list = Array.isArray(data?.list) ? data.list : [];
     const upcoming = list.filter((e) => e.dateTo && e.dateTo.slice(0, 10) >= today);
     const major = upcoming.filter(isMajorIjfEvent);
-    log(`  IJF competitions: total ${list.length}, upcoming ${upcoming.length}, major ${major.length}`);
-    const events = major
+    const picked = upcoming.filter((e) => isMajorIjfEvent(e) || isExtraIjfEvent(e));
+    log(`  IJF competitions: total ${list.length}, upcoming ${upcoming.length}, major ${major.length}, picked ${picked.length}`);
+    const events = picked
       .filter((e) => e.externalId || e.name)
       .map((e) => {
         const start = e.dateFrom.slice(0, 10);
@@ -979,7 +1241,7 @@ async function syncIjf(today, log) {
         status: 'ok',
         count: events.length,
         fetchedAt: new Date().toISOString(),
-        note: `API 전체 ${list.length}건 중 예정 ${upcoming.length}건 → 주요 국제대회 ${events.length}건 선별`,
+        note: `API 전체 ${list.length}건 중 예정 ${upcoming.length}건 → 주요 국제대회 ${major.length}건 + 컨티넨탈 오픈·아시아 대회 ${events.length - major.length}건`,
       },
     };
   } catch (err) {
@@ -1018,7 +1280,7 @@ async function checkRuleWatch(today) {
   }
 }
 
-// ───────────────────────────── 5. 보조 소스 점검 ─────────────────────────────
+// ───────────────────────────── 7. 보조 소스 점검 ─────────────────────────────
 
 async function checkGyeonggiSports() {
   const url = 'https://ggsports.or.kr/gg_sports_notice/notice_weeklyreport';
@@ -1072,7 +1334,7 @@ async function checkSuwonJudo() {
   }
 }
 
-// ───────────────────────────── 6. 공식 출처 링크 점검 ─────────────────────────────
+// ───────────────────────────── 8. 공식 출처 링크 점검 ─────────────────────────────
 
 async function collectSourceUrls() {
   const urls = new Set([
@@ -1129,18 +1391,28 @@ function makeErrorSource(id, name, url, err) {
   };
 }
 
+/** 먼저 온 출처를 기준으로 삼고, 같은 대회의 다른 출처는 빈 항목을 채우고 링크로 남긴다. */
 export function mergeSyncedEvents(primary, secondary) {
-  const map = new Map();
-  for (const e of primary) map.set(dedupeKey(e), e);
-  for (const e of secondary) {
-    const key = dedupeKey(e);
-    if (map.has(key)) continue;
-    map.set(key, e);
+  const merged = [];
+  for (const e of [...primary, ...secondary]) {
+    const base = merged.find((m) => isSameEvent(m, e));
+    if (!base) {
+      merged.push({ ...e });
+      continue;
+    }
+    for (const field of ['deadline', 'participation', 'region', 'note']) {
+      if (!base[field] && e[field]) base[field] = e[field];
+    }
+    if (/미정/.test(base.place) && e.place && !/미정/.test(e.place)) base.place = e.place;
+    const links = base.extraLinks ?? [];
+    if (e.url && e.url !== base.url && !links.some((l) => l.url === e.url) && links.length < 4) {
+      base.extraLinks = [...links, { label: e.urlLabel, url: e.url }];
+    }
   }
   // 같은 id 충돌 방지
   const ids = new Set();
   const out = [];
-  for (const e of map.values()) {
+  for (const e of merged) {
     let id = e.id;
     if (ids.has(id)) id = `${id}-${hash6(id)}`;
     ids.add(id);
@@ -1165,9 +1437,16 @@ async function loadPrevious() {
     const raw = JSON.parse(await readFile(OUT_EVENTS, 'utf8'));
     const events = Array.isArray(raw?.events) ? raw.events.filter(isJudoEventLike) : [];
     const meta = JSON.parse(await readFile(OUT_META, 'utf8'));
-    return { events, meta };
+    let news = [];
+    try {
+      const rawNews = JSON.parse(await readFile(OUT_NEWS, 'utf8'));
+      news = Array.isArray(rawNews?.items) ? rawNews.items : [];
+    } catch {
+      /* 첫 실행에는 파일이 없다 */
+    }
+    return { events, meta, news };
   } catch {
-    return { events: [], meta: null };
+    return { events: [], meta: null, news: [] };
   }
 }
 
@@ -1226,6 +1505,11 @@ async function main() {
     log(`  judowang 예외: ${err.message}`);
   }
   try {
+    mergeResult(await syncSportsDiary(today, log));
+  } catch (err) {
+    log(`  sportsdiary 예외: ${err.message}`);
+  }
+  try {
     mergeResult(await syncIjf(today, log));
   } catch (err) {
     log(`  IJF 예외: ${err.message}`);
@@ -1235,6 +1519,16 @@ async function main() {
   if (sources.length === 0) {
     throw new Error('모든 소스 수집 실패 — 기존 데이터를 유지합니다.');
   }
+
+  // 대회 소식: 실패하면 직전 기사 목록을 그대로 둔다
+  const news = await syncNews(now, log);
+  if (news.items === null && prev.news.length > 0) {
+    news.source.status = 'degraded';
+    news.source.count = prev.news.length;
+    news.source.note += ` (이전 기사 ${prev.news.length}건 유지)`;
+  }
+  const newsItems = news.items ?? prev.news;
+  sources.push(news.source);
 
   const ruleWatchSource = await checkRuleWatch(today);
   const ggsportsSource = await checkGyeonggiSports();
@@ -1276,6 +1570,7 @@ async function main() {
 
   await writeFile(OUT_EVENTS, `${JSON.stringify(outEvents, null, 2)}\n`, 'utf8');
   await writeFile(OUT_META, `${JSON.stringify(outMeta, null, 2)}\n`, 'utf8');
+  await writeFile(OUT_NEWS, `${JSON.stringify({ syncedAt: now.toISOString(), items: newsItems }, null, 2)}\n`, 'utf8');
 
   log(`[sync-judo-data] 완료 — 이벤트 ${totals.events}건 (경기도 ${totals.gyeonggi}, 전국·국제 ${totals.national}, 예정 ${totals.upcoming}, 지난 ${totals.past})`);
   for (const s of sources) log(`  - ${s.id}: ${s.status} · ${s.count}건 · ${s.note}`);
