@@ -1,7 +1,7 @@
 /**
  * POST /api/ask — Cloudflare Pages Function
- * 앱 내장 대회·IJF 규칙 데이터를 근거로 Workers AI(무료 일일 한도)가 답한다.
- * env.AI 바인딩이 없거나 AI 호출이 실패하면 내장 데이터 기반 폴백 답변을 돌려준다.
+ * 유도 전반 질문에 Workers AI(무료 일일 한도)가 답한다. 대회 일정·IJF 규칙은 앱 내장 데이터를 근거로 넣는다.
+ * env.AI 바인딩이 없거나 AI 호출이 실패하면(한도 초과 4006/429 포함) 내장 유도 지식·데이터 기반 폴백 답변을 돌려준다.
  */
 import { buildSystemPrompt, fallbackAnswer, sourcesFor, validateQuestion, type AskAnswer } from '../../src/lib/ask';
 import { toKstDateString } from '../../src/lib/dday';
@@ -72,7 +72,7 @@ export async function handleAsk(request: Request, env: Env, now = new Date()): P
   try {
     const res = await env.AI.run(AI_MODEL, {
       messages: [
-        { role: 'system', content: buildSystemPrompt(today) },
+        { role: 'system', content: buildSystemPrompt(today, question) },
         { role: 'user', content: question },
       ],
       max_tokens: 600,

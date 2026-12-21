@@ -37,6 +37,20 @@ describe('POST /api/ask', () => {
     expect(input.messages[1]).toEqual({ role: 'user', content: '이번 달 경기도 대회 뭐 있어?' });
   });
 
+  it('일반 유도 질문은 관련 유도 기본 지식을 프롬프트에 넣고, 한도 초과(4006) 시 유도 지식 폴백으로 답한다', async () => {
+    const run = vi.fn().mockResolvedValue({ response: '업어치기는 세오이나게라고 해요.' });
+    const ok = await (await handleAsk(req({ question: '업어치기 잘하는 법 알려줘' }), { AI: { run } }, NOW)).json();
+    expect(ok.mode).toBe('ai');
+    expect(run.mock.calls[0][1].messages[0].content).toContain('업어치기(세오이나게) 잘하는 법:');
+
+    const limited: Env = {
+      AI: { run: vi.fn().mockRejectedValue(new Error('4006: you have used up your daily free allocation of 10,000 neurons')) },
+    };
+    const data = await (await handleAsk(req({ question: '업어치기 잘하는 법 알려줘' }), limited, NOW)).json();
+    expect(data.mode).toBe('fallback');
+    expect(data.answer).toContain('세오이나게');
+  });
+
   it('AI 호출이 실패하거나 빈 답이면 폴백으로 답한다', async () => {
     const failing: Env = { AI: { run: vi.fn().mockRejectedValue(new Error('daily limit')) } };
     expect((await (await handleAsk(req({ question: '유효 알려줘' }), failing, NOW)).json()).mode).toBe('fallback');
