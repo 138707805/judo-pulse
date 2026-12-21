@@ -1,7 +1,8 @@
 /**
  * POST /api/ask — Cloudflare Pages Function
  * 유도 전반 질문에 Workers AI(무료 일일 한도)가 답한다. 대회 일정·IJF 규칙은 앱 내장 데이터를 근거로 넣는다.
- * env.AI 바인딩이 없거나 AI 호출이 실패하면(한도 초과 4006/429 포함) 내장 유도 지식·데이터 기반 폴백 답변을 돌려준다.
+ * env.AI 바인딩이 없거나 AI 호출이 실패·빈 응답이면(한도 초과 4006/429 포함) GEMINI_API_KEY 가 있을 때 Gemini 로 답하고,
+ * 그것도 안 되면 내장 유도 지식·데이터 기반 폴백 답변을 돌려준다.
  */
 import { buildSystemPrompt, fallbackAnswer, sourcesFor, validateQuestion, type AskAnswer } from '../../src/lib/ask';
 import { toKstDateString } from '../../src/lib/dday';
@@ -15,6 +16,49 @@ export interface AiBinding {
 
 export interface Env {
   AI?: AiBinding;
+  /** Google Gemini API 키 (Pages 시크릿). 로그·응답에 절대 남기지 않는다. */
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+}
+
+export const GEMINI_DEFAULT_MODEL = 'gemini-2.5-flash-lite';
+const GEMINI_TIMEOUT_MS = 20_000;
+
+/** Gemini 보조 경로: 키가 없거나 실패·빈 응답이면 '' (원인은 이름·메시지만 로그, 키는 가린다). */
+export async function askGemini(env: Env, system: string, question: string): Promise<string> {
+  const key = env.GEMINI_API_KEY?.trim();
+  if (!key) return '';
+  const model = env.GEMINI_MODEL?.trim() || GEMINI_DEFAULT_MODEL;
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: 'POST',
+        // 키는 쿼리스트링이 아닌 헤더로 — URL 이 로그에 찍혀도 키가 남지 않게
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: 'user', parts: [{ text: question }] }],
+          // thinkingBudget 0: 2.5 모델의 생각 토큰이 출력 한도를 먹지 않게 (2.5 Pro 처럼 끌 수 없는 모델은 오류 → 내장 폴백)
+          generationConfig: { temperature: 0.2, maxOutputTokens: 1024, thinkingConfig: { thinkingBudget: 0 } },
+        }),
+        signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+      },
+    );
+    // 응답 본문은 로그에 넣지 않고 상태 코드만 남긴다
+    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+    const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: unknown }[] } }[] };
+    const parts = data.candidates?.[0]?.content?.parts ?? [];
+    return parts
+      .map((p) => (typeof p.text === 'string' ? p.text : ''))
+      .join('')
+      .trim();
+  } catch (e) {
+    const name = e instanceof Error ? e.name : typeof e;
+    const message = (e instanceof Error ? e.message : String(e)).split(key).join('[redacted]');
+    console.error('[ask] Gemini 호출 실패', { name, message });
+    return '';
+  }
 }
 
 /** 폴백 이유 (운영 진단용 선택 필드): 한도 소진 / 그 밖의 AI 호출 오류 / 빈 응답 */
@@ -80,25 +124,40 @@ export async function handleAsk(request: Request, env: Env, now = new Date()): P
   const today = toKstDateString(now);
   const question = check.question;
 
-  if (!env.AI) return json(fallbackAnswer(question, today));
+  const system = buildSystemPrompt(today, question);
+  // Workers AI 가 답하지 못한 이유 (바인딩이 없으면 undefined → 기존처럼 fallbackReason 없음)
+  let reason: FallbackReason | undefined;
 
-  try {
-    const res = await env.AI.run(AI_MODEL, {
-      messages: [
-        { role: 'system', content: buildSystemPrompt(today, question) },
-        { role: 'user', content: question },
-      ],
-      max_tokens: 600,
-      temperature: 0.2,
-    });
-    const answer = readAiText(res);
-    if (!answer) return json({ ...fallbackAnswer(question, today), fallbackReason: 'empty' });
-    const out: AskAnswer = { answer, mode: 'ai', sources: sourcesFor(question, today) };
-    return json(out);
-  } catch (e) {
-    // 무료 일일 한도 초과·일시 오류 → 내장 데이터 폴백 (이유는 fallbackReason 과 로그로 구분)
-    return json({ ...fallbackAnswer(question, today), fallbackReason: classifyAiError(e) });
+  if (env.AI) {
+    try {
+      const res = await env.AI.run(AI_MODEL, {
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: question },
+        ],
+        max_tokens: 600,
+        temperature: 0.2,
+      });
+      const answer = readAiText(res);
+      if (answer) {
+        const out: AskAnswer = { answer, mode: 'ai', sources: sourcesFor(question, today) };
+        return json(out);
+      }
+      reason = 'empty';
+    } catch (e) {
+      // 무료 일일 한도 초과·일시 오류 (이유는 fallbackReason 과 로그로 구분)
+      reason = classifyAiError(e);
+    }
   }
+
+  const gemini = await askGemini(env, system, question);
+  if (gemini) {
+    const out: AskAnswer = { answer: gemini, mode: 'ai', sources: sourcesFor(question, today) };
+    return json(out);
+  }
+
+  const fallback = fallbackAnswer(question, today);
+  return json(reason ? { ...fallback, fallbackReason: reason } : fallback);
 }
 
 export const onRequestPost = (context: { request: Request; env: Env }): Promise<Response> =>
