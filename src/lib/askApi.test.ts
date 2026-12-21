@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { AI_MODEL, RATE_LIMIT, classifyAiError, handleAsk, onRequestPost, type Env } from '../../functions/api/ask';
+import {
+  AI_MODEL,
+  GEMINI_DEFAULT_MODEL,
+  RATE_LIMIT,
+  classifyAiError,
+  handleAsk,
+  onRequestPost,
+  type Env,
+} from '../../functions/api/ask';
 
 let ipSeq = 0;
 const NOW = new Date('2026-12-19T03:00:00Z');
@@ -87,6 +95,92 @@ describe('POST /api/ask', () => {
     expect(classifyAiError('neuron limit')).toBe('quota');
     expect(classifyAiError(new Error('network down'))).toBe('error');
     errSpy.mockRestore();
+  });
+
+  describe('Gemini 보조 경로', () => {
+    const KEY = 'test-gemini-key-SECRET-123';
+    const QUOTA = new Error('4006: you have used up your daily free allocation of 10,000 neurons');
+    const geminiOk = (text: string) =>
+      new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }, { text: ' 꼭 낙법부터!' }] } }] }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    let errSpy: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('Workers AI 4006 한도 초과 + 키 있음 → 헤더로 키를 보내 Gemini 로 답한다 (mode: ai)', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(geminiOk('업어치기는 세오이나게예요.'));
+      const env: Env = { AI: { run: vi.fn().mockRejectedValue(QUOTA) }, GEMINI_API_KEY: KEY };
+      const data = await (await handleAsk(req({ question: '업어치기 잘하는 법 알려줘' }), env, NOW)).json();
+
+      expect(data).toEqual({ answer: '업어치기는 세오이나게예요. 꼭 낙법부터!', mode: 'ai', sources: [] });
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+      expect(GEMINI_DEFAULT_MODEL).toBe('gemini-3.5-flash-lite');
+      expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
+      expect(url).not.toContain(KEY);
+      expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe(KEY);
+      const body = JSON.parse(init.body as string);
+      expect(body.systemInstruction.parts[0].text).toContain('업어치기(세오이나게) 잘하는 법:');
+      expect(body.systemInstruction.parts[0].text).toContain('[IJF 규칙]');
+      expect(body.contents).toEqual([{ role: 'user', parts: [{ text: '업어치기 잘하는 법 알려줘' }] }]);
+      expect(body.generationConfig).toEqual({ temperature: 0.2, maxOutputTokens: 1024 });
+    });
+
+    it('env.AI 없음 + 키 있음 → Gemini 로 답하고, GEMINI_MODEL 로 모델을 바꿀 수 있다', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(geminiOk('유효는 5초 누르기예요.'));
+      const env: Env = { GEMINI_API_KEY: KEY, GEMINI_MODEL: 'gemini-flash-lite-latest' };
+      const data = await (await handleAsk(req({ question: '유효 알려줘' }), env, NOW)).json();
+      expect(data.mode).toBe('ai');
+      expect(data.answer).toContain('유효는 5초');
+      expect(data.sources.length).toBeGreaterThan(0);
+      expect(String(fetchSpy.mock.calls[0][0])).toContain('/models/gemini-flash-lite-latest:generateContent');
+    });
+
+    it('Workers AI 실패 + Gemini 도 실패 → 내장 폴백, fallbackReason 유지, 키는 로그·응답에 남지 않는다', async () => {
+      vi.spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(new Response(`{"error":{"message":"API key ${KEY} invalid"}}`, { status: 403 }))
+        .mockRejectedValueOnce(new TypeError(`connect failed with key ${KEY}`))
+        .mockResolvedValueOnce(new Response(JSON.stringify({ candidates: [] }), { status: 200 }));
+      const env: Env = { AI: { run: vi.fn().mockRejectedValue(QUOTA) }, GEMINI_API_KEY: KEY };
+
+      for (const expectedReason of ['quota', 'quota', 'quota']) {
+        const res = await handleAsk(req({ question: '유효 알려줘' }), env, NOW);
+        const text = await res.text();
+        expect(text).not.toContain(KEY);
+        const data = JSON.parse(text);
+        expect(data).toMatchObject({ mode: 'fallback', fallbackReason: expectedReason });
+        expect(data.answer).toContain('유효');
+      }
+      const logs = JSON.stringify(errSpy.mock.calls);
+      expect(logs).not.toContain(KEY);
+      expect(errSpy).toHaveBeenCalledWith('[ask] Gemini 호출 실패', { name: 'Error', message: 'Gemini HTTP 403' });
+      expect(errSpy).toHaveBeenCalledWith('[ask] Gemini 호출 실패', {
+        name: 'TypeError',
+        message: 'connect failed with key [redacted]',
+      });
+
+      // Workers AI 빈 응답 + Gemini 실패 → empty
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('', { status: 500 }));
+      const empty: Env = { AI: { run: vi.fn().mockResolvedValue({}) }, GEMINI_API_KEY: KEY };
+      expect((await (await handleAsk(req({ question: '유효 알려줘' }), empty, NOW)).json()).fallbackReason).toBe('empty');
+    });
+
+    it('키가 없으면 Gemini 를 부르지 않고 기존 폴백 규칙대로 답한다', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+      const failing: Env = { AI: { run: vi.fn().mockRejectedValue(QUOTA) }, GEMINI_API_KEY: '  ' };
+      expect(await (await handleAsk(req({ question: '유효 알려줘' }), failing, NOW)).json()).toMatchObject({
+        mode: 'fallback',
+        fallbackReason: 'quota',
+      });
+      expect(await (await handleAsk(req({ question: '유효 알려줘' }), {}, NOW)).json()).not.toHaveProperty(
+        'fallbackReason',
+      );
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
   });
 
   it('잘못된 요청·빈 질문·너무 긴 질문은 400', async () => {
