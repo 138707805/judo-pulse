@@ -5,15 +5,18 @@
 import type { JudoEvent, RuleChange, SourceLink } from '../types';
 import { EVENTS, SCOPE_LABEL, CATEGORY_LABEL } from '../data/events';
 import { CORE_RULE_IDS, RULES, RULE_CATEGORY_LABEL, RULES_VERIFIED_AT } from '../data/rules';
+import { JUDO_GUIDE, matchGuide } from '../data/judo-guide';
 import { formatEventDate, getDday } from './dday';
 
 export const MAX_QUESTION_LENGTH = 300;
 
 export const SUGGESTED_QUESTIONS = [
+  '업어치기 잘하는 법 알려줘',
+  '유도 띠(급·단)는 어떻게 올라가?',
   '이번 달 경기도 생활체육 대회 뭐 있어?',
   '최근 바뀐 IJF 반칙/지도 기준 알려줘',
-  '다음 국제 그랜드슬램은 언제야?',
-  '유효는 어떻게 다시 생겼어?',
+  '유도 체급은 어떻게 나뉘어?',
+  '시합 전 체중 관리 팁',
 ];
 
 export type AskMode = 'ai' | 'fallback';
@@ -38,6 +41,8 @@ export function validateQuestion(raw: unknown): QuestionCheck {
 // ───────────── 질문 해석 (키워드 기반) ─────────────
 
 const EVENT_HINT = /대회|일정|시합|언제|어디|접수|그랜드슬램|그랑프리|선수권|생활체육|경기도|시\s*·?\s*군|컵|챔피언십|국제|\d{1,2}\s*월|이번\s*달|다음\s*달/;
+/** 유도 기본 지식 주제와 함께 나왔을 때도 대회 목록을 보여 줄 만큼 분명한 일정 낱말 ("시합 전 체중"·"언제 올림픽" 등은 제외) */
+const STRONG_EVENT_HINT = /대회|일정|접수|그랜드슬램|그랑프리|선수권|생활체육|챔피언십|이번\s*달|다음\s*달|\d{1,2}\s*월/;
 const RULE_HINT = /규칙|룰|반칙|지도|유효|절반|한판|잡기|그립|골든|머리|벨트|심판|벌칙|감점|시간\s*끌기|득점|점수|금지|ijf\s*규정|산카쿠/i;
 
 const RULE_CATEGORY_HINTS: { re: RegExp; category: RuleChange['category'] }[] = [
@@ -156,6 +161,11 @@ export function wantsEvents(question: string): boolean {
   return EVENT_HINT.test(question);
 }
 
+/** 기본 지식 질문("시합 전 체중 관리")에 대회 목록을 덧붙이지 않도록, 그때는 분명한 일정 낱말이 있어야 한다 */
+function eventsRelevant(question: string): boolean {
+  return wantsEvents(question) && (matchGuide(question).length === 0 || STRONG_EVENT_HINT.test(question));
+}
+
 export function wantsRules(question: string): boolean {
   return RULE_HINT.test(question);
 }
@@ -197,7 +207,7 @@ function dedupeSources(list: SourceLink[], max = 5): SourceLink[] {
 
 export function sourcesFor(question: string, today: string): SourceLink[] {
   const list: SourceLink[] = [];
-  if (wantsEvents(question)) {
+  if (eventsRelevant(question)) {
     for (const e of matchEvents(question, today).events.slice(0, 3)) list.push({ label: e.urlLabel, url: e.url });
   }
   if (wantsRules(question)) {
@@ -206,22 +216,35 @@ export function sourcesFor(question: string, today: string): SourceLink[] {
   return dedupeSources(list);
 }
 
-/** Workers AI 시스템 프롬프트: 앱 내장 대회·규칙 데이터를 근거로 넣는다. */
-export function buildSystemPrompt(today: string, events: JudoEvent[] = EVENTS, rules: RuleChange[] = RULES): string {
+/**
+ * Workers AI 시스템 프롬프트: 유도 전반 Q&A 지시 + 앱 내장 유도 기본 지식·대회·규칙 데이터.
+ * question 을 주면 유도 기본 지식은 질문과 맞는 주제만 넣어 입력 토큰(무료 뉴런)을 아낀다.
+ */
+export function buildSystemPrompt(
+  today: string,
+  question?: string,
+  events: JudoEvent[] = EVENTS,
+  rules: RuleChange[] = RULES,
+): string {
   // 다가오는 대회 + 최근 60일 안에 끝난 대회만 (컨텍스트를 짧게 유지)
   const recentCut = new Date(Date.parse(`${today}T00:00:00Z`) - 60 * 86_400_000).toISOString().slice(0, 10);
   const eventLines = events.filter((e) => e.end >= recentCut).map((e) => `- ${eventLine(e, today)}`);
   const ruleLines = rules.map((r) => `- ${ruleLine(r)}`);
+  const guideLines = (question === undefined ? JUDO_GUIDE : matchGuide(question, 3)).map((t) => `- ${t.title}: ${t.body.replace(/• /g, '').replace(/\n/g, ' ')}`);
   return [
-    '당신은 유도 대회 일정·IJF 경기규칙 알리미 앱 "저스트 유도 뉴스"의 질문 도우미입니다.',
+    '당신은 유도 앱 "저스트 유도 뉴스"의 친절한 유도 도우미입니다. 유도에 관한 모든 질문(기술, 굳히기, 잡기 싸움, 낙법, 훈련·체력, 체중 관리, 체급, 대회 운영, 승단·급·단, 도복·용품, 예절·용어, 역사, 규칙, 대회 일정·소식)에 답합니다.',
     '규칙:',
-    '1. 반드시 한국어로, 유도를 처음 접하는 사람도 이해할 수 있게 쉽고 짧게(5~8문장 이내) 답하세요.',
-    '2. 아래 [대회 일정]과 [IJF 규칙] 자료에 있는 내용만 근거로 답하세요. 날짜·장소·대회명은 자료 그대로 쓰세요.',
-    '3. 자료에 없는 내용은 지어내지 말고 "앱 자료에서는 확인되지 않아요"라고 말한 뒤 대한유도회·IJF 공식 공지를 확인하라고 안내하세요.',
-    '4. 대회 목록을 답할 때는 날짜 순으로 "• 날짜 — 대회명 (장소)" 형식을 쓰세요. [종료]된 대회는 종료되었다고 알려 주세요.',
-    '5. 유도와 관계없는 질문에는 앱이 다루는 범위(대회 일정·IJF 규칙)를 짧게 안내하세요.',
+    '1. 반드시 한국어로, 유도를 처음 접하는 사람도 이해할 수 있게 쉽고 친절하게(5~10문장 이내) 답하세요. 필요하면 "• " 목록을 쓰세요.',
+    '2. 기술·용어 이름은 한국어와 일본어(또는 영어) 원어를 함께 쓰세요. 예: 업어치기(세오이나게), 허벅다리걸기(우치마타), 곁누르기(게사가타메).',
+    '3. 일반 유도 지식(기술 요령, 훈련, 체중 관리, 승단, 체급, 도복, 예절, 용어, 대회 방식 등)은 아래 [유도 기본 지식](있다면)과 당신의 유도 지식으로 답하세요. 아래 자료에 없다는 이유로 거절하지 마세요. 확실하지 않은 세부 수치·요건은 단정하지 말고 대한유도회·IJF 공식 규정이나 지도자에게 확인하라고 덧붙이세요.',
+    '4. 대회 날짜·장소·대회명과 IJF 규칙 변경 내용은 아래 [대회 일정]·[IJF 규칙] 자료를 우선 근거로 하고, 날짜·대회명은 자료 그대로 쓰세요.',
+    '5. 자료에 없는 대회 일정은 절대 지어내지 말고 "앱 자료에서는 확인되지 않아요"라고 말한 뒤 대한유도회·IJF 등 공식 공지를 확인하라고 안내하세요.',
+    '6. 대회 목록을 답할 때는 날짜 순으로 "• 날짜 — 대회명 (장소)" 형식을 쓰세요. [종료]된 대회는 종료되었다고 알려 주세요.',
+    '7. 기술·훈련 질문에는 안전(낙법이 되는 상대, 지도자 지도, 무리한 감량 금지)을 짧게 함께 안내하세요.',
+    '8. 유도와 전혀 관계없는 질문(예: 점심 메뉴, 코딩, 날씨)에만 "저는 유도 도우미라 유도에 관한 질문에 답해 드려요"라고 정중히 말하고 유도 질문 예시를 한두 개 들어 주세요.',
     `오늘 날짜(KST): ${today}`,
     '',
+    ...(guideLines.length ? ['[유도 기본 지식] (고도칸·IJF·대한유도회에서 통용되는 기본 내용)', ...guideLines, ''] : []),
     `[대회 일정] (전국·국제·경기도 시·군·생활체육, 자동 수집 포함)`,
     ...eventLines,
     '',
@@ -242,8 +265,11 @@ function describeFilter(f: EventFilter): string {
 
 export function fallbackAnswer(question: string, today: string): AskAnswer {
   const sections: string[] = [];
-  const evQ = wantsEvents(question);
+  const guide = matchGuide(question);
+  const evQ = eventsRelevant(question);
   const ruleQ = wantsRules(question);
+
+  for (const t of guide) sections.push(`🥋 ${t.title}\n${t.body}`);
 
   if (evQ) {
     const { events, filter, relaxed } = matchEvents(question, today);
@@ -274,9 +300,12 @@ export function fallbackAnswer(question: string, today: string): AskAnswer {
   }
 
   if (sections.length === 0) {
-    sections.push(
-      '앱에 저장된 대회 일정·IJF 규칙 자료에서 답을 찾지 못했어요. 대회 이름·지역·월(예: "1월 국제 대회")이나 규칙 키워드(유효, 지도, 잡기, 골든스코어)로 다시 물어봐 주세요.',
-    );
+    return {
+      answer:
+        '저는 유도 도우미라 유도에 관한 질문에 답해 드려요 🥋 기술·굳히기·잡기, 훈련·체중 관리, 체급, 승단(띠), 도복, 예절·용어, 대회 일정, IJF 규칙 등 유도에 관한 건 뭐든 물어보세요.\n예: "업어치기 잘하는 법 알려줘", "유도 체급은 어떻게 나뉘어?", "1월 국제 대회 알려줘"',
+      mode: 'fallback',
+      sources: [],
+    };
   }
 
   return { answer: sections.join('\n\n'), mode: 'fallback', sources: sourcesFor(question, today) };

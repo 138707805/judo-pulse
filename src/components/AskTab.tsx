@@ -77,13 +77,13 @@ export function AskTab({ today }: AskTabProps) {
   return (
     <section className="tab-panel" aria-labelledby="ask-title">
       <div className="page-head">
-        <p className="purpose-line">앱에 모인 대회 일정·IJF 규칙으로 답해요</p>
+        <p className="purpose-line">유도에 관한 건 뭐든 물어보세요</p>
         <h1 id="ask-title" className="page-title">
           유도 질문하기
         </h1>
         <p className="page-desc">
-          전국·국제·경기도 시·군·생활체육 대회 일정과 IJF 최신 규칙 자료를 근거로 쉽게 알려 드려요. 자료에 없는 내용은
-          모른다고 답합니다.
+          기술·굳히기·잡기 싸움, 훈련·체중 관리, 체급, 승단(띠), 도복, 예절·용어부터 대회 일정·IJF 최신 규칙까지 유도
+          초보자도 이해하기 쉽게 알려 드려요. 대회 일정·규칙은 앱에 모은 공식 자료를 근거로 답합니다.
         </p>
       </div>
 
@@ -96,7 +96,7 @@ export function AskTab({ today }: AskTabProps) {
           className="ask-input"
           rows={3}
           maxLength={MAX_QUESTION_LENGTH}
-          placeholder="예: 1월에 열리는 국제 대회 알려줘"
+          placeholder="예: 업어치기 잘하는 법 알려줘"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => {
@@ -134,7 +134,7 @@ export function AskTab({ today }: AskTabProps) {
       <div aria-live="polite">
         {loading && (
           <p className="ask-status" role="status">
-            앱 자료에서 답을 찾고 있어요…
+            유도 도우미가 답을 준비하고 있어요…
           </p>
         )}
         {result && !loading && (
@@ -165,8 +165,8 @@ export function AskTab({ today }: AskTabProps) {
             )}
             <p className="ask-note">
               {result.mode === 'ai'
-                ? 'AI 답변은 틀릴 수 있어요. 참가 신청·지도 전에는 각 대회 공식 공지와 IJF 문서를 확인하세요.'
-                : 'AI 연결 없이 앱에 저장된 자료에서 바로 찾은 결과예요. 자세한 내용은 대회 일정·규칙 변경 탭에서 확인하세요.'}
+                ? 'AI 답변은 틀릴 수 있어요. 기술·훈련은 지도자와 함께 안전하게 연습하고, 대회 일정·규칙은 대한유도회·IJF 공식 공지로 꼭 확인하세요.'
+                : 'AI 연결 없이 앱에 내장된 유도 기본 지식·대회 일정·규칙 자료에서 찾은 결과예요. 대회 일정·규칙은 공식 공지로 확인하세요.'}
             </p>
           </article>
         )}

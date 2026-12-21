@@ -539,6 +539,32 @@ describe('<App />', () => {
     expect(within(card).getAllByRole('link').length).toBeGreaterThan(0);
   });
 
+  it('질문하기 탭: 유도 전반 안내 문구와 추천 질문 6개를 보여주고, 기술 질문에도 내장 지식으로 답한다', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+    const user = userEvent.setup();
+    setUrl('/?tab=ask');
+    render(<App />);
+
+    expect(screen.getByText('유도에 관한 건 뭐든 물어보세요')).toBeTruthy();
+    expect(screen.queryByText(/IJF 규칙으로 답해요/)).toBeNull();
+    for (const q of [
+      '업어치기 잘하는 법 알려줘',
+      '유도 띠(급·단)는 어떻게 올라가?',
+      '이번 달 경기도 생활체육 대회 뭐 있어?',
+      '최근 바뀐 IJF 반칙/지도 기준 알려줘',
+      '유도 체급은 어떻게 나뉘어?',
+      '시합 전 체중 관리 팁',
+    ]) {
+      expect(screen.getByRole('button', { name: q })).toBeTruthy();
+    }
+
+    await user.click(screen.getByRole('button', { name: '업어치기 잘하는 법 알려줘' }));
+    const card = await screen.findByTestId('ask-answer');
+    expect(card.getAttribute('data-mode')).toBe('fallback');
+    expect(within(card).getByText(/세오이나게/)).toBeTruthy();
+    expect(within(card).getByText(/유도 기본 지식/)).toBeTruthy();
+  });
+
   it('질문하기 탭: AI 답변을 받으면 AI 배지와 함께 보여주고, 429 는 안내 문구로 알린다', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
