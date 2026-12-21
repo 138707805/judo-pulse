@@ -17,6 +17,19 @@ export interface Env {
   AI?: AiBinding;
 }
 
+/** 폴백 이유 (운영 진단용 선택 필드): 한도 소진 / 그 밖의 AI 호출 오류 / 빈 응답 */
+export type FallbackReason = 'quota' | 'error' | 'empty';
+
+const QUOTA_ERROR = /4006|daily free allocation|neuron|429|rate.?limit|too many requests|quota/i;
+
+/** catch 한 오류를 이름·메시지만 남기고 한도 소진인지 가른다. */
+export function classifyAiError(e: unknown): FallbackReason {
+  const name = e instanceof Error ? e.name : typeof e;
+  const message = e instanceof Error ? e.message : String(e);
+  console.error('[ask] Workers AI 호출 실패', { name, message });
+  return QUOTA_ERROR.test(`${name} ${message}`) ? 'quota' : 'error';
+}
+
 export const RATE_LIMIT = { max: 8, windowMs: 60_000 };
 
 // shortcut: isolate 메모리 기반이라 인스턴스마다 따로 센다. 남용이 보이면 Cloudflare Rate Limiting 규칙이나 KV로 옮길 것.
@@ -79,12 +92,12 @@ export async function handleAsk(request: Request, env: Env, now = new Date()): P
       temperature: 0.2,
     });
     const answer = readAiText(res);
-    if (!answer) return json(fallbackAnswer(question, today));
+    if (!answer) return json({ ...fallbackAnswer(question, today), fallbackReason: 'empty' });
     const out: AskAnswer = { answer, mode: 'ai', sources: sourcesFor(question, today) };
     return json(out);
-  } catch {
-    // 무료 일일 한도 초과·일시 오류 → 내장 데이터 폴백
-    return json(fallbackAnswer(question, today));
+  } catch (e) {
+    // 무료 일일 한도 초과·일시 오류 → 내장 데이터 폴백 (이유는 fallbackReason 과 로그로 구분)
+    return json({ ...fallbackAnswer(question, today), fallbackReason: classifyAiError(e) });
   }
 }
 

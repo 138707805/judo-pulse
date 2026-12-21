@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { AI_MODEL, RATE_LIMIT, handleAsk, onRequestPost, type Env } from '../../functions/api/ask';
+import { AI_MODEL, RATE_LIMIT, classifyAiError, handleAsk, onRequestPost, type Env } from '../../functions/api/ask';
 
 let ipSeq = 0;
 const NOW = new Date('2026-12-19T03:00:00Z');
@@ -56,6 +56,37 @@ describe('POST /api/ask', () => {
     expect((await (await handleAsk(req({ question: '유효 알려줘' }), failing, NOW)).json()).mode).toBe('fallback');
     const empty: Env = { AI: { run: vi.fn().mockResolvedValue({}) } };
     expect((await (await handleAsk(req({ question: '유효 알려줘' }), empty, NOW)).json()).mode).toBe('fallback');
+  });
+
+  it('폴백 이유를 fallbackReason 으로 구분하고(quota/error/empty), 오류는 이름·메시지만 로그로 남긴다', async () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const ask = async (run: Env['AI']) => (await handleAsk(req({ question: '유효 알려줘' }), { AI: run }, NOW)).json();
+
+    const quota = await ask({ run: vi.fn().mockRejectedValue(new Error('4006: you have used up your daily free allocation of 10,000 neurons')) });
+    expect(quota).toMatchObject({ mode: 'fallback', fallbackReason: 'quota' });
+    expect(quota.answer).toContain('유효');
+    expect(Array.isArray(quota.sources)).toBe(true);
+    expect(errSpy).toHaveBeenLastCalledWith('[ask] Workers AI 호출 실패', {
+      name: 'Error',
+      message: '4006: you have used up your daily free allocation of 10,000 neurons',
+    });
+
+    expect((await ask({ run: vi.fn().mockRejectedValue(new Error('429 Too Many Requests')) })).fallbackReason).toBe('quota');
+    const other = new TypeError('3040: Capacity temporarily exceeded');
+    expect((await ask({ run: vi.fn().mockRejectedValue(other) })).fallbackReason).toBe('error');
+    expect(errSpy).toHaveBeenLastCalledWith('[ask] Workers AI 호출 실패', { name: 'TypeError', message: other.message });
+
+    const logged = errSpy.mock.calls.length;
+    expect((await ask({ run: vi.fn().mockResolvedValue({ response: '  ' }) })).fallbackReason).toBe('empty');
+    expect(errSpy.mock.calls.length).toBe(logged); // 빈 응답은 오류 로그 없음
+
+    // AI 정상 응답·바인딩 없음에는 fallbackReason 을 붙이지 않는다
+    expect(await ask({ run: vi.fn().mockResolvedValue({ response: '답' }) })).not.toHaveProperty('fallbackReason');
+    expect(await (await handleAsk(req({ question: '유효 알려줘' }), {}, NOW)).json()).not.toHaveProperty('fallbackReason');
+
+    expect(classifyAiError('neuron limit')).toBe('quota');
+    expect(classifyAiError(new Error('network down'))).toBe('error');
+    errSpy.mockRestore();
   });
 
   it('잘못된 요청·빈 질문·너무 긴 질문은 400', async () => {
