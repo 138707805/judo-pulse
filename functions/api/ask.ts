@@ -21,7 +21,7 @@ export interface Env {
   GEMINI_MODEL?: string;
 }
 
-export const GEMINI_DEFAULT_MODEL = 'gemini-2.5-flash-lite';
+export const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_TIMEOUT_MS = 20_000;
 
 /** Gemini 보조 경로: 키가 없거나 실패·빈 응답이면 '' (원인은 이름·메시지만 로그, 키는 가린다). */
@@ -39,8 +39,7 @@ export async function askGemini(env: Env, system: string, question: string): Pro
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: question }] }],
-          // thinkingBudget 0: 2.5 모델의 생각 토큰이 출력 한도를 먹지 않게 (2.5 Pro 처럼 끌 수 없는 모델은 오류 → 내장 폴백)
-          generationConfig: { temperature: 0.2, maxOutputTokens: 1024, thinkingConfig: { thinkingBudget: 0 } },
+          generationConfig: { temperature: 0.2, maxOutputTokens: 1024 },
         }),
         signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
       },

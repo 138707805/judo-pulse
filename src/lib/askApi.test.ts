@@ -119,27 +119,25 @@ describe('POST /api/ask', () => {
       expect(data).toEqual({ answer: '업어치기는 세오이나게예요. 꼭 낙법부터!', mode: 'ai', sources: [] });
       expect(fetchSpy).toHaveBeenCalledTimes(1);
       const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
-      expect(url).toBe(
-        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_DEFAULT_MODEL}:generateContent`,
-      );
+      expect(GEMINI_DEFAULT_MODEL).toBe('gemini-3.5-flash-lite');
+      expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
       expect(url).not.toContain(KEY);
       expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe(KEY);
       const body = JSON.parse(init.body as string);
       expect(body.systemInstruction.parts[0].text).toContain('업어치기(세오이나게) 잘하는 법:');
       expect(body.systemInstruction.parts[0].text).toContain('[IJF 규칙]');
       expect(body.contents).toEqual([{ role: 'user', parts: [{ text: '업어치기 잘하는 법 알려줘' }] }]);
-      expect(body.generationConfig).toMatchObject({ temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } });
-      expect(body.generationConfig.maxOutputTokens).toBeGreaterThanOrEqual(600);
+      expect(body.generationConfig).toEqual({ temperature: 0.2, maxOutputTokens: 1024 });
     });
 
     it('env.AI 없음 + 키 있음 → Gemini 로 답하고, GEMINI_MODEL 로 모델을 바꿀 수 있다', async () => {
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(geminiOk('유효는 5초 누르기예요.'));
-      const env: Env = { GEMINI_API_KEY: KEY, GEMINI_MODEL: 'gemini-2.5-flash' };
+      const env: Env = { GEMINI_API_KEY: KEY, GEMINI_MODEL: 'gemini-flash-lite-latest' };
       const data = await (await handleAsk(req({ question: '유효 알려줘' }), env, NOW)).json();
       expect(data.mode).toBe('ai');
       expect(data.answer).toContain('유효는 5초');
       expect(data.sources.length).toBeGreaterThan(0);
-      expect(String(fetchSpy.mock.calls[0][0])).toContain('/models/gemini-2.5-flash:generateContent');
+      expect(String(fetchSpy.mock.calls[0][0])).toContain('/models/gemini-flash-lite-latest:generateContent');
     });
 
     it('Workers AI 실패 + Gemini 도 실패 → 내장 폴백, fallbackReason 유지, 키는 로그·응답에 남지 않는다', async () => {
