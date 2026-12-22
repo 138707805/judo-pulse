@@ -1,6 +1,6 @@
 {
-  "syncedAt": "2026-12-21T12:05:15.150Z",
-  "syncedDateKst": "2026-12-21",
+  "syncedAt": "2026-12-22T03:52:00.669Z",
+  "syncedDateKst": "2026-12-22",
   "events": [
     {
       "id": "sd-558",
@@ -15,7 +15,7 @@
       "deadline": "참가신청 2026.07.13 ~ 2026.07.17 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-08-08",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -32,7 +32,7 @@
       "deadline": "참가신청 2026.07.20 ~ 2026.08.24 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-09-12",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -52,7 +52,7 @@
       "note": "대한유도회 참가 종별이 모두 생활체육부예요. 자세한 참가 자격은 요강을 확인하지 못했어요.",
       "url": "https://yusulga.com/tournaments/2026%EB%85%84-%EC%A0%9C2%ED%9A%8C-%EC%84%B1%EB%82%A8%EC%8B%9C%EC%9E%A5%EB%B0%B0-%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C",
       "urlLabel": "유술가들 대회 정보",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "yusulga-gyeonggi",
       "sourceName": "유술가들",
       "extraLinks": [
@@ -78,7 +78,7 @@
       "note": "대한유도회 참가 종별 대부분이 생활체육부예요. 자세한 참가 자격은 요강을 확인하지 못했어요.",
       "url": "https://yusulga.com/tournaments/%EC%A0%9C4%ED%9A%8C-%EA%B3%BC%EC%B2%9C%EC%8B%9C%EC%9E%A5%EB%B0%B0-%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C",
       "urlLabel": "유술가들 대회 정보",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "yusulga-gyeonggi",
       "sourceName": "유술가들",
       "extraLinks": [
@@ -87,22 +87,6 @@
           "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-11"
         }
       ]
-    },
-    {
-      "id": "sd-526",
-      "name": "제107회 전국체육대회",
-      "start": "2026-10-16",
-      "end": "2026-10-21",
-      "place": "남녕고등학교 체육관",
-      "category": "domestic",
-      "scope": "national",
-      "kind": "전국대회",
-      "organizer": "대한체육회",
-      "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-16",
-      "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
-      "sourceId": "sportsdiary",
-      "sourceName": "스포츠다이어리"
     },
     {
       "id": "sd-566",
@@ -117,7 +101,7 @@
       "deadline": "참가신청 2026.09.28 ~ 2026.10.08 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-24",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -133,7 +117,7 @@
       "organizer": "시·도 유도회·지역 단체",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-30",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -153,7 +137,7 @@
       "note": "대한유도회 참가 종별이 모두 생활체육부예요. 자세한 참가 자격은 요강을 확인하지 못했어요.",
       "url": "https://yusulga.com/tournaments/2026-%EC%88%98%EC%9B%90%ED%8A%B9%EB%A1%80%EC%8B%9C%EC%9E%A5%EB%B0%B0-%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C",
       "urlLabel": "유술가들 대회 정보",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "yusulga-gyeonggi",
       "sourceName": "유술가들",
       "extraLinks": [
@@ -176,7 +160,7 @@
       "deadline": "참가신청 2026.10.06 ~ 2026.10.15 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-10-31",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -193,7 +177,7 @@
       "deadline": "참가신청 2026.10.01 ~ 2026.10.12 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-05",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -213,7 +197,7 @@
       "note": "대한유도회 참가 종별이 모두 생활체육부예요(초등부 학년별, 남녀 중·고등부·일반부). 요강과 주최는 확인하지 못했어요.",
       "url": "https://yusulga.com/tournaments/2026-%EC%8B%9C%ED%9D%A5%EC%8B%9C%EC%9E%A5%EB%B0%B0-%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C-%EC%9E%90%EC%B2%B4%EB%8C%80%ED%9A%8C",
       "urlLabel": "유술가들 대회 정보",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "yusulga-gyeonggi",
       "sourceName": "유술가들",
       "extraLinks": [
@@ -239,7 +223,7 @@
       "note": "대한유도회 참가 종별이 모두 생활체육부예요(여자부, 남녀 중·고등부, 남녀 일반부). 요강과 주최는 확인하지 못했어요.",
       "url": "https://yusulga.com/tournaments/2026-%ED%95%98%EB%82%A8%EC%8B%9C-%EC%8B%9C%EC%9E%A5%EA%B8%B0-%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C",
       "urlLabel": "유술가들 대회 정보",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "yusulga-gyeonggi",
       "sourceName": "유술가들",
       "extraLinks": [
@@ -262,7 +246,7 @@
       "deadline": "참가신청 2026.10.07 ~ 2026.10.23 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-07",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -279,7 +263,7 @@
       "deadline": "참가신청 2026.10.09 ~ 2026.10.21 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-14",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -296,7 +280,7 @@
       "deadline": "참가신청 2026.10.19 ~ 2026.11.04 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-14",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -313,7 +297,7 @@
       "deadline": "참가신청 2026.10.09 ~ 2026.10.21 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-14",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -330,7 +314,7 @@
       "deadline": "참가신청 2026.10.09 ~ 2026.10.21 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-14",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -347,7 +331,7 @@
       "deadline": "참가신청 2026.09.23 ~ 2026.10.02 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-21",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -367,7 +351,7 @@
       "note": "고양시 유도회에 등록된 도장·동호회 회원과 주변 지역 사설 체육관의 아마추어가 나갈 수 있어요. 선수 등록이나 학교 유도부 등록이 된 사람은 나갈 수 없어요. 선착순 500명이에요.",
       "url": "https://yusulga.com/tournaments/2026%EB%85%84-%EC%A0%9C28%ED%9A%8C-%EA%B3%A0%EC%96%91%ED%8A%B9%EB%A1%80%EC%8B%9C-%EC%9C%A0%EB%8F%84%ED%9A%8C%EC%9E%A5%EB%B0%B0-%EC%B2%B4%EA%B8%89%EB%B3%84-%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C",
       "urlLabel": "유술가들 대회 정보",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "yusulga-gyeonggi",
       "sourceName": "유술가들"
     },
@@ -384,7 +368,7 @@
       "deadline": "참가신청 2026.10.25 ~ 2026.11.10 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-28",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -404,7 +388,7 @@
       "note": "대한유도회 참가 종별이 모두 생활체육부예요(유치부, 초등부 학년별, 남녀 중·고등부, 일반부 20·30·40대 이상). 화성 유도회 대회지만 장소는 수원의 경기도유도회관이에요. 요강과 주최는 확인하지 못했어요.",
       "url": "https://yusulga.com/tournaments/%EC%A0%9C1%ED%9A%8C-%ED%99%94%EC%84%B1%ED%8A%B9%EB%A1%80%EC%8B%9C%ED%98%91%ED%9A%8C%EC%9E%A5%EA%B8%B0-%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C",
       "urlLabel": "유술가들 대회 정보",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "yusulga-gyeonggi",
       "sourceName": "유술가들",
       "extraLinks": [
@@ -430,7 +414,7 @@
       "note": "대한유도회 참가 종별이 모두 생활체육부예요(유치부, 초등부 학년별, 남녀 중·고등부·일반부). 요강과 주최는 확인하지 못했어요.",
       "url": "https://yusulga.com/tournaments/%EC%A0%9C4%ED%9A%8C-%EA%B9%80%ED%8F%AC%EC%8B%9C%EC%9E%A5%EB%B0%B0-%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C",
       "urlLabel": "유술가들 대회 정보",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "yusulga-gyeonggi",
       "sourceName": "유술가들",
       "extraLinks": [
@@ -453,7 +437,7 @@
       "deadline": "참가신청 2026.11.02 ~ 2026.11.11 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-11-30",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -530,7 +514,7 @@
       "deadline": "참가신청 2026.11.18 ~ 2026.11.25 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-12-12",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -547,7 +531,7 @@
       "deadline": "참가신청 2026.12.06 ~ 2026.12.18 (마감)",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp?SearchDate=2026-12-20",
       "urlLabel": "스포츠다이어리 대회 일정",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "sportsdiary",
       "sourceName": "스포츠다이어리"
     },
@@ -563,7 +547,7 @@
       "organizer": "대한유도회",
       "url": "http://judo.sports.or.kr/News/Notice/view.asp?i1=36363038&i2=1",
       "urlLabel": "대한유도회 공지",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "kja-schedule",
       "sourceName": "대한유도회",
       "deadline": "접수 마감 2026.12.14 13:00",
@@ -589,7 +573,7 @@
       "note": "2026년 동호인 등록 기준 · 대표자회의·추첨 12. 29.(화) 13:00시",
       "url": "http://judo.sports.or.kr/News/Notice/view.asp?i1=36363130&i2=1",
       "urlLabel": "대한유도회 공지",
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "kja-notices",
       "sourceName": "대한유도회"
     },
@@ -611,7 +595,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -633,7 +617,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -655,7 +639,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -677,7 +661,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -699,7 +683,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -721,7 +705,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -743,7 +727,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -765,7 +749,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -787,7 +771,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -809,7 +793,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -831,7 +815,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -853,7 +837,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -875,7 +859,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -897,7 +881,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -919,7 +903,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -941,7 +925,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -963,7 +947,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -985,7 +969,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1007,7 +991,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1029,7 +1013,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1051,7 +1035,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1073,7 +1057,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1095,7 +1079,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1117,7 +1101,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1139,7 +1123,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1161,7 +1145,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1183,7 +1167,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1205,7 +1189,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1227,7 +1211,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1249,7 +1233,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1271,7 +1255,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1293,7 +1277,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1315,7 +1299,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1337,7 +1321,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1359,7 +1343,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1381,7 +1365,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1403,7 +1387,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1425,7 +1409,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1447,7 +1431,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1469,7 +1453,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1491,7 +1475,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1513,7 +1497,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1535,7 +1519,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1557,7 +1541,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1579,7 +1563,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1601,7 +1585,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1623,7 +1607,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1645,7 +1629,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1667,7 +1651,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1689,7 +1673,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1711,7 +1695,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1733,7 +1717,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1755,7 +1739,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     },
@@ -1777,7 +1761,7 @@
           "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2026/10/IJF_Calendar_2027_version_2026-1793019502.pdf"
         }
       ],
-      "verifiedAt": "2026-12-21",
+      "verifiedAt": "2026-12-22",
       "sourceId": "ijf-competitions",
       "sourceName": "IJF"
     }
