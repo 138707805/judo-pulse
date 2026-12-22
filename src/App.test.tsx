@@ -6,6 +6,7 @@ import { EVENTS } from './data/events';
 import { RULES } from './data/rules';
 import { matchesEventQuery } from './components/ScheduleTab';
 import { matchesRuleQuery } from './components/RulesTab';
+import { FAVORITES_STORAGE_KEY } from './lib/favorites';
 import { INSTALL_DISMISS_KEY, type BeforeInstallPromptEvent } from './lib/install';
 
 vi.mock('qrcode', () => ({
@@ -522,6 +523,53 @@ describe('<App />', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+  it('대회 일정 탭: 관심 대회를 저장하면 관심 대회 필터에 모이고 다시 열어도 남는다', async () => {
+    const user = userEvent.setup();
+    const view = render(<App />);
+
+    const filters = screen.getByRole('group', { name: '대회 분류 필터' });
+    await user.click(within(filters).getByRole('button', { name: /^관심 대회/ }));
+    expect(screen.getByTestId('schedule-empty').textContent).toContain('저장한 관심 대회가 없어요');
+
+    await user.click(within(filters).getByRole('button', { name: /^전체/ }));
+    const card = screen.getAllByTestId('event-card')[0];
+    const name = within(card).getByRole('heading', { level: 3 }).textContent;
+    const save = within(card).getByRole('button', { name: '관심 대회' });
+    expect(save.getAttribute('aria-pressed')).toBe('false');
+    await user.click(save);
+    expect(save.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) ?? '[]')).toHaveLength(1);
+
+    // 다시 열어도 저장한 대회가 남아 있다
+    view.unmount();
+    render(<App />);
+    await user.click(
+      within(screen.getByRole('group', { name: '대회 분류 필터' })).getByRole('button', { name: /^관심 대회/ }),
+    );
+    const savedCards = screen.getAllByTestId('event-card');
+    expect(savedCards).toHaveLength(1);
+    expect(within(savedCards[0]).getByRole('heading', { level: 3 }).textContent).toBe(name);
+
+    await user.click(within(savedCards[0]).getByRole('button', { name: '관심 대회' }));
+    expect(screen.getByTestId('schedule-empty')).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) ?? '[]')).toHaveLength(0);
+  });
+
+  it('대회 일정 탭: 날짜가 확정된 예정 대회에만 캘린더에 추가(.ics) 링크가 있다', () => {
+    render(<App />);
+
+    const cards = screen.getAllByTestId('event-card');
+    const upcoming = cards.find((c) => c.getAttribute('data-state') === 'upcoming')!;
+    const link = within(upcoming).getByRole('link', { name: '캘린더에 추가' });
+    expect(link.getAttribute('href')).toMatch(/^data:text\/calendar;charset=utf-8,BEGIN%3AVCALENDAR/);
+    expect(link.getAttribute('download')).toMatch(/\.ics$/);
+
+    for (const state of ['past', 'tentative']) {
+      const other = cards.find((c) => c.getAttribute('data-state') === state)!;
+      expect(within(other).queryByRole('link', { name: '캘린더에 추가' })).toBeNull();
+    }
+  });
+
   it('대회 일정 탭: 자동 수집한 대회 소식을 보여주고 더 보기로 펼친다', async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -850,6 +850,20 @@ input {
   color: var(--muted);
 }
 
+.save-chip {
+  cursor: pointer;
+}
+
+.save-chip:hover {
+  text-decoration: none;
+}
+
+.save-chip.is-saved {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-strong);
+}
+
 .verified {
   margin-left: auto;
   font-size: 0.75rem;
