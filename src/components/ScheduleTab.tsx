@@ -7,9 +7,18 @@ import {
   SYNCED_AT,
   VERIFIED_AT,
 } from '../data/events';
+import { NEWS } from '../data/news';
 import { LAST_SYNC_LABEL } from '../data/sync';
 import type { EventScope, JudoEvent } from '../types';
-import { formatEventDate, getDateBox, getDday, monthLabel, weekdayKo, type DdayInfo } from '../lib/dday';
+import {
+  formatEventDate,
+  getDateBox,
+  getDday,
+  monthLabel,
+  toKstDateString,
+  weekdayKo,
+  type DdayInfo,
+} from '../lib/dday';
 import { CloseIcon, ExternalIcon, SearchIcon } from './Icons';
 
 type Filter = 'all' | 'national' | 'gyeonggi' | 'lifestyle';
@@ -23,6 +32,9 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 /** 지난 대회는 최근 150일 이내만 '최근에 열린 대회'로 보여준다 */
 const PAST_WINDOW_DAYS = 150;
+
+/** 대회 소식은 처음에 몇 건만 보여주고 '더 보기'로 펼친다 */
+const NEWS_PREVIEW = 6;
 
 /** 검색 빠른 예시 — 실제로 결과가 있는 키워드 */
 const SEARCH_SUGGESTIONS = ['그랜드슬램', '세계선수권', '경기도', '부산', '생활체육'];
@@ -176,6 +188,7 @@ function groupByMonth(items: ItemWithInfo[], descending = false) {
 export function ScheduleTab({ today }: ScheduleTabProps) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
+  const [showAllNews, setShowAllNews] = useState(false);
 
   const trimmedQuery = query.trim();
   const hasQuery = trimmedQuery.length > 0;
@@ -442,20 +455,63 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
         )}
       </div>
 
+      {NEWS.length > 0 && (
+        <section className="past-section" data-testid="news-section" aria-labelledby="news-title">
+          <div className="past-head">
+            <h2 id="news-title" className="past-title">
+              대회 소식
+            </h2>
+            <span className="past-count">최근 기사 {NEWS.length}건 · 구글 뉴스 자동 수집</span>
+          </div>
+          <ul className="news-list">
+            {(showAllNews ? NEWS : NEWS.slice(0, NEWS_PREVIEW)).map((n) => (
+              <li key={n.url}>
+                <a href={n.url} target="_blank" rel="noreferrer noopener">
+                  {n.title}
+                  <ExternalIcon size={14} />
+                </a>
+                <span className="news-meta">
+                  {n.source ? `${n.source} · ` : ''}
+                  {toKstDateString(new Date(n.publishedAt)).slice(5).replace('-', '.')}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {NEWS.length > NEWS_PREVIEW && (
+            <button
+              type="button"
+              className="btn btn-ghost news-more"
+              aria-expanded={showAllNews}
+              onClick={() => setShowAllNews((v) => !v)}
+            >
+              {showAllNews ? '소식 접기' : `소식 더 보기 (${NEWS.length - NEWS_PREVIEW}건)`}
+            </button>
+          )}
+        </section>
+      )}
+
       <aside className="source-note">
         <h2 className="source-note-title">자료 출처와 확인 안내</h2>
         <ul>
           <li>
             국내 일정: 대한유도회 공지·대회 목록(
             <a href={KJA_NOTICE_LIST} target="_blank" rel="noreferrer noopener">공지</a>,{' '}
-            <a href={KJA_MATCH_LIST} target="_blank" rel="noreferrer noopener">대회 일정</a>), 시도유도회 공지,
-            유도왕닷컴·유술가들·부안군체육회 정리
+            <a href={KJA_MATCH_LIST} target="_blank" rel="noreferrer noopener">대회 일정</a>), 스포츠다이어리
+            유도(대한유도회·초중고연맹·대학연맹·시도대회·체전 달력), 시도유도회 공지, 유도왕닷컴·유술가들·부안군체육회
+            정리
           </li>
           <li>
             경기도·시군 일정: 유술가들 경기도 유도 대회(지난 대회 포함), 유도왕닷컴 경기일정(스포츠다이어리 연결),
             수원시유도회 공지, 경기도체육회 종목단체 정보
           </li>
-          <li>국제 일정: IJF 공식 대회 API·캘린더 PDF(2026-10-06판 / 2027-10-26판)와 IJF 대회 페이지</li>
+          <li>
+            국제 일정: IJF 공식 대회 API·캘린더 PDF(2026-10-06판 / 2027-10-26판)와 IJF 대회 페이지 — 주요 대회에
+            컨티넨탈 오픈·아시아 지역 대회까지 포함
+          </li>
+          <li>
+            같은 대회가 여러 출처에 있으면 하나로 합치고 다른 출처 링크를 함께 보여줍니다. 대회 소식은 구글 뉴스에서
+            제목·링크만 자동 수집한 것으로, 기사 내용은 각 언론사 책임입니다.
+          </li>
           <li>
             대한유도회 <strong>2027년도 사업일정표는 아직 공지 전</strong>이고, 2027년 경기도 시·군 대회 일정도 아직
             등록 전입니다({SYNCED_AT} 확인). 현재 공지된 대회만 실었으며, 2027 회장기(국가대표 2차 선발전)는 월 단위

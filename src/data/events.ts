@@ -450,10 +450,46 @@ function overlaps(a: { start: string; end: string }, b: { start: string; end: st
   return a.start <= b.end && b.start <= a.end;
 }
 
+/** 출처마다 다른 표기를 비교하기 위한 핵심 이름: 괄호 부연·회차·연도·'유도'·'대회' 를 뺀다 (수집 스크립트와 같은 규칙) */
+function coreName(name: string): string {
+  return normEventName(
+    name
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/제\s*\d+\s*회|\d{4}\s*(?:년도|년)?/g, ' ')
+      .replace(/유도|대회/g, ' '),
+  );
+}
+
+function nameContains(a: string, b: string): boolean {
+  return Boolean(a && b) && (a === b || (Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))));
+}
+
+function commonPrefixLength(a: string, b: string): number {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
+  return i;
+}
+
+/** 기간이 겹치고 이름이 사실상 같으면(또는 같은 날·같은 장소에 이름 앞부분이 같으면) 같은 대회 */
+export function isSameEvent(a: JudoEvent, b: JudoEvent): boolean {
+  if (!overlaps(a, b)) return false;
+  const ca = coreName(a.name);
+  const cb = coreName(b.name);
+  if (nameContains(ca, cb) || nameContains(normEventName(a.name), normEventName(b.name))) return true;
+  return (
+    a.start === b.start &&
+    nameContains(normEventName(a.place), normEventName(b.place)) &&
+    commonPrefixLength(ca, cb) >= 5
+  );
+}
+
+/** 한글 기본 일정과 영문 IJF 이름을 날짜로 맞춰 볼 주요 국제 대회 (컨티넨탈 오픈·컵은 같은 날 여러 개가 열린다) */
+const MINOR_INTERNATIONAL_KIND = /오픈|컨티넨탈컵|카타/;
+
 /**
  * 손으로 검증한 기본 일정과 자동 수집 일정을 합친다.
- * - 같은 이름·같은 시작일이면 기본 일정을 우선한다 (검증 메모·출처가 더 풍부).
- * - 국제 대회는 시작일이 같고 기간이 겹치면 같은 대회로 간주해 중복을 막는다 (예: 세계선수권 개인전·혼성단체전).
+ * - 같은 대회(isSameEvent)면 기본 일정을 우선한다 (검증 메모·출처가 더 풍부).
+ * - 주요 국제 대회는 기본 일정과 시작일이 같고 기간이 겹치면 같은 대회로 간주해 중복을 막는다 (예: 세계선수권 개인전·혼성단체전).
  * - 경기도·시군 일정은 자동 수집분이 그대로 추가된다.
  */
 export function mergeEvents(curated: JudoEvent[], synced: JudoEvent[]): JudoEvent[] {
@@ -462,10 +498,11 @@ export function mergeEvents(curated: JudoEvent[], synced: JudoEvent[]): JudoEven
   const ids = new Set(out.map((e) => e.id));
   for (const s of synced) {
     const key = `${normEventName(s.name)}|${s.start}`;
-    if (seen.has(key) || ids.has(s.id)) continue;
+    if (seen.has(key) || ids.has(s.id) || out.some((c) => isSameEvent(c, s))) continue;
     if (
       s.category === 'international' &&
-      out.some((c) => c.category === 'international' && c.start === s.start && overlaps(c, s))
+      !MINOR_INTERNATIONAL_KIND.test(s.kind) &&
+      curated.some((c) => c.category === 'international' && c.start === s.start && overlaps(c, s))
     ) {
       continue;
     }
