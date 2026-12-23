@@ -49,6 +49,25 @@ export function getDday(start: string, end: string, todayIso: string, tentative 
   return { state: 'past', days: diffDays(todayIso, end), label: '종료' };
 }
 
+/**
+ * 접수 안내 문구('참가신청 2026.10.06 ~ 2026.10.15', '접수 2026.12.8~12.23 13:00')에서 마감일을 뽑는다.
+ * 날짜를 읽을 수 없으면 null.
+ */
+export function deadlineDate(text: string): string | null {
+  const full = [...text.matchAll(/(\d{4})\.(\d{1,2})\.(\d{1,2})/g)];
+  const last = full.at(-1);
+  if (!last) return null;
+  let [y, m, d] = last.slice(1).map(Number);
+  // '~12.23' 처럼 연도를 생략한 끝 날짜 (12월→1월로 넘어가면 다음 해)
+  const short = text.match(/~\s*(\d{1,2})\.(\d{1,2})/);
+  if (short) {
+    if (Number(short[1]) < m) y += 1;
+    [m, d] = [Number(short[1]), Number(short[2])];
+  }
+  const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  return new Date(isoToUtcMs(iso)).toISOString().slice(0, 10) === iso ? iso : null;
+}
+
 export function weekdayKo(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return WEEKDAYS_KO[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];

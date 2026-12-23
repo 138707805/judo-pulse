@@ -11,6 +11,8 @@ import { NEWS } from '../data/news';
 import { LAST_SYNC_LABEL } from '../data/sync';
 import type { EventScope, JudoEvent } from '../types';
 import {
+  deadlineDate,
+  diffDays,
   formatEventDate,
   getDateBox,
   getDday,
@@ -36,6 +38,9 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 /** 지난 대회는 최근 150일 이내만 '최근에 열린 대회'로 보여준다 */
 const PAST_WINDOW_DAYS = 150;
+
+/** 접수 마감이 이 날수 이내로 남으면 카드에 '마감 D-n'을 붙인다 */
+const DEADLINE_SOON_DAYS = 14;
 
 /** 대회 소식은 처음에 몇 건만 보여주고 '더 보기'로 펼친다 */
 const NEWS_PREVIEW = 6;
@@ -102,6 +107,8 @@ function EventCard({ event, today, saved, onToggleSaved }: EventCardProps) {
   const box = getDateBox(event.start, event.end, event.tentative);
   const dateText = formatEventDate(event.start, event.end, event.dateLabel);
   const scope = scopeOf(event);
+  const due = event.deadline ? deadlineDate(event.deadline) : null;
+  const dueIn = due ? diffDays(today, due) : -1;
 
   return (
     <article
@@ -149,7 +156,14 @@ function EventCard({ event, today, saved, onToggleSaved }: EventCardProps) {
           {event.deadline && (
             <div>
               <dt>접수</dt>
-              <dd>{event.deadline}</dd>
+              <dd>
+                {event.deadline}
+                {dueIn >= 0 && dueIn <= DEADLINE_SOON_DAYS && (
+                  <strong className="deadline-soon" data-testid="deadline-soon">
+                    {dueIn === 0 ? '오늘 마감' : `마감 D-${dueIn}`}
+                  </strong>
+                )}
+              </dd>
             </div>
           )}
           <div>
@@ -182,7 +196,7 @@ function EventCard({ event, today, saved, onToggleSaved }: EventCardProps) {
           </button>
           {/* 날짜가 확정된 예정 대회만 캘린더에 넣을 수 있다 */}
           {info.state !== 'past' && info.state !== 'tentative' && (
-            <a className="link-chip link-chip-subtle" href={icsHref(event)} download={icsFileName(event)}>
+            <a className="link-chip link-chip-subtle" href={icsHref(event, today)} download={icsFileName(event)}>
               <CalendarIcon size={15} />
               캘린더에 추가
             </a>

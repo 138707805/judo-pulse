@@ -850,6 +850,17 @@ input {
   color: var(--muted);
 }
 
+.deadline-soon {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .save-chip {
   cursor: pointer;
 }

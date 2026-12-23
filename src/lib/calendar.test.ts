@@ -37,6 +37,16 @@ describe('calendar (.ics)', () => {
     );
   });
 
+  it('접수 마감일이 오늘 이후면 [접수 마감] 일정을 함께 넣고, 지났으면 넣지 않는다', () => {
+    const open = buildIcs(event, '2027-01-15');
+    expect(open.match(/BEGIN:VEVENT/g)).toHaveLength(2);
+    expect(open).toContain('UID:sd-123-deadline@just-judo-news');
+    expect(open).toContain('DTSTART;VALUE=DATE:20270115\r\nDTEND;VALUE=DATE:20270116');
+    expect(open).toContain('SUMMARY:[접수 마감] 제1회 시장배: 유도대회\\, 생활체육부');
+    expect(buildIcs(event, '2027-01-16').match(/BEGIN:VEVENT/g)).toHaveLength(1);
+    expect(buildIcs(event).match(/BEGIN:VEVENT/g)).toHaveLength(1);
+  });
+
   it('다운로드 주소와 파일 이름을 만든다', () => {
     expect(decodeURIComponent(icsHref(event))).toBe(`data:text/calendar;charset=utf-8,${buildIcs(event)}`);
     expect(icsFileName(event)).toBe('judo-sd-123.ics');

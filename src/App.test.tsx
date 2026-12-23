@@ -564,6 +564,14 @@ describe('<App />', () => {
     expect(link.getAttribute('href')).toMatch(/^data:text\/calendar;charset=utf-8,BEGIN%3AVCALENDAR/);
     expect(link.getAttribute('download')).toMatch(/\.ics$/);
 
+    // 접수 마감(12.23)이 5일 남은 대회는 카드에 '마감 D-5'가 붙고, .ics 에 [접수 마감] 일정이 함께 들어간다
+    const soon = screen.getAllByTestId('deadline-soon')[0];
+    expect(soon.textContent).toBe('마감 D-5');
+    const soonLink = within(soon.closest('[data-testid="event-card"]') as HTMLElement).getByRole('link', {
+      name: '캘린더에 추가',
+    });
+    expect(decodeURIComponent(soonLink.getAttribute('href') ?? '')).toContain('SUMMARY:[접수 마감] ');
+
     for (const state of ['past', 'tentative']) {
       const other = cards.find((c) => c.getAttribute('data-state') === state)!;
       expect(within(other).queryByRole('link', { name: '캘린더에 추가' })).toBeNull();

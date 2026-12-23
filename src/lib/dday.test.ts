@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  deadlineDate,
   diffDays,
   formatDateKo,
   formatEventDate,
@@ -97,5 +98,20 @@ describe('날짜 표기', () => {
       main: '예정',
       sub: '일정 미정',
     });
+  });
+});
+
+describe('접수 마감일', () => {
+  it('접수 안내 문구에서 마지막 날짜를 마감일로 읽는다', () => {
+    expect(deadlineDate('참가신청 2026.10.06 ~ 2026.10.15 (마감)')).toBe('2026-10-15');
+    expect(deadlineDate('접수 마감 2026.12.23 13:00')).toBe('2026-12-23');
+    expect(deadlineDate('접수 2026.12.8~12.23 13:00 (접수 중)')).toBe('2026-12-23');
+    // 연도를 생략한 끝 날짜가 다음 해로 넘어가는 경우
+    expect(deadlineDate('접수 2026.12.28~1.5')).toBe('2027-01-05');
+  });
+
+  it('날짜가 없거나 달력에 없는 날짜면 null', () => {
+    expect(deadlineDate('현장 접수')).toBeNull();
+    expect(deadlineDate('접수 마감 2026.02.31')).toBeNull();
   });
 });
