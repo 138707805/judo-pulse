@@ -4,7 +4,15 @@
  * env.AI 바인딩이 없거나 AI 호출이 실패·빈 응답이면(한도 초과 4006/429 포함) GEMINI_API_KEY 가 있을 때 Gemini 로 답하고,
  * 그것도 안 되면 내장 유도 지식·데이터 기반 폴백 답변을 돌려준다.
  */
-import { buildSystemPrompt, fallbackAnswer, sourcesFor, validateQuestion, type AskAnswer } from '../../src/lib/ask';
+import {
+  buildSystemPrompt,
+  fallbackAnswer,
+  sanitizeHistory,
+  sourcesFor,
+  validateQuestion,
+  type AskAnswer,
+  type AskTurn,
+} from '../../src/lib/ask';
 import { toKstDateString } from '../../src/lib/dday';
 
 export const AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
@@ -25,7 +33,7 @@ export const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_TIMEOUT_MS = 20_000;
 
 /** Gemini 보조 경로: 키가 없거나 실패·빈 응답이면 '' (원인은 이름·메시지만 로그, 키는 가린다). */
-export async function askGemini(env: Env, system: string, question: string): Promise<string> {
+export async function askGemini(env: Env, system: string, question: string, history: AskTurn[] = []): Promise<string> {
   const key = env.GEMINI_API_KEY?.trim();
   if (!key) return '';
   const model = env.GEMINI_MODEL?.trim() || GEMINI_DEFAULT_MODEL;
@@ -38,7 +46,13 @@ export async function askGemini(env: Env, system: string, question: string): Pro
         headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
-          contents: [{ role: 'user', parts: [{ text: question }] }],
+          contents: [
+            ...history.flatMap((t) => [
+              { role: 'user', parts: [{ text: t.question }] },
+              { role: 'model', parts: [{ text: t.answer }] },
+            ]),
+            { role: 'user', parts: [{ text: question }] },
+          ],
           generationConfig: { temperature: 0.2, maxOutputTokens: 1024 },
         }),
         signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
@@ -122,8 +136,11 @@ export async function handleAsk(request: Request, env: Env, now = new Date()): P
 
   const today = toKstDateString(now);
   const question = check.question;
+  // 이어 묻기: 직전 대화(최대 2차례)를 함께 넘기고, 근거 자료도 앞 질문까지 보고 고른다
+  const history = sanitizeHistory((body as { history?: unknown }).history);
+  const context = [...history.map((t) => t.question), question].join(' ');
 
-  const system = buildSystemPrompt(today, question);
+  const system = buildSystemPrompt(today, context);
   // Workers AI 가 답하지 못한 이유 (바인딩이 없으면 undefined → 기존처럼 fallbackReason 없음)
   let reason: FallbackReason | undefined;
 
@@ -132,6 +149,10 @@ export async function handleAsk(request: Request, env: Env, now = new Date()): P
       const res = await env.AI.run(AI_MODEL, {
         messages: [
           { role: 'system', content: system },
+          ...history.flatMap((t) => [
+            { role: 'user', content: t.question },
+            { role: 'assistant', content: t.answer },
+          ]),
           { role: 'user', content: question },
         ],
         max_tokens: 600,
@@ -139,7 +160,7 @@ export async function handleAsk(request: Request, env: Env, now = new Date()): P
       });
       const answer = readAiText(res);
       if (answer) {
-        const out: AskAnswer = { answer, mode: 'ai', sources: sourcesFor(question, today) };
+        const out: AskAnswer = { answer, mode: 'ai', sources: sourcesFor(context, today) };
         return json(out);
       }
       reason = 'empty';
@@ -149,9 +170,9 @@ export async function handleAsk(request: Request, env: Env, now = new Date()): P
     }
   }
 
-  const gemini = await askGemini(env, system, question);
+  const gemini = await askGemini(env, system, question, history);
   if (gemini) {
-    const out: AskAnswer = { answer: gemini, mode: 'ai', sources: sourcesFor(question, today) };
+    const out: AskAnswer = { answer: gemini, mode: 'ai', sources: sourcesFor(context, today) };
     return json(out);
   }
 

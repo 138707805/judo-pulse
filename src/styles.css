@@ -3139,6 +3139,32 @@ input {
   margin-bottom: 0.8rem;
 }
 
+.ask-thread-hint {
+  margin-top: 0.8rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.ask-reset {
+  min-height: 44px;
+  padding: 0 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--primary-strong);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ask-answer-prev {
+  border-left-color: var(--line-strong);
+  box-shadow: none;
+}
+
+.ask-answer-prev .ask-question {
+  margin-bottom: 0.4rem;
+}
+
 .ask-note {
   margin-top: 0.7rem;
   font-size: 0.78rem;

@@ -668,8 +668,21 @@ describe('<App />', () => {
     expect(within(card).getByText('AI 답변')).toBeTruthy();
     expect(within(card).getByText('이번 달 경기도 대회는 2개예요.')).toBeTruthy();
 
+    // 답을 받으면 입력란이 비워지고, 이어 묻기에는 직전 질문·답변이 함께 전송된다
+    const input = screen.getByLabelText('궁금한 점을 적어 주세요') as HTMLTextAreaElement;
+    expect(input.value).toBe('');
+    expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual({ question: '경기도 대회' });
+    await user.type(input, '신청은 언제까지야?');
     await user.click(screen.getByRole('button', { name: '질문 보내기' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('1분 뒤에');
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(String(fetchSpy.mock.calls[1][1]?.body))).toEqual({
+      question: '신청은 언제까지야?',
+      history: [{ question: '경기도 대회', answer: '이번 달 경기도 대회는 2개예요.' }],
+    });
+    // 실패한 질문은 입력란에 남고, 새 대화를 시작하면 이전 답변이 지워진다
+    expect(input.value).toBe('신청은 언제까지야?');
+    await user.click(screen.getByRole('button', { name: '새 대화 시작' }));
+    expect(screen.queryByTestId('ask-answer')).toBeNull();
   });
 });

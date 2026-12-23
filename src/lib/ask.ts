@@ -38,6 +38,26 @@ export function validateQuestion(raw: unknown): QuestionCheck {
   return { ok: true, question };
 }
 
+/** 이어 묻기용 직전 대화 한 차례 */
+export interface AskTurn {
+  question: string;
+  answer: string;
+}
+
+export const MAX_HISTORY_TURNS = 2;
+const MAX_HISTORY_ANSWER_LENGTH = 600;
+
+/** 클라이언트가 보낸 직전 대화 — 믿을 수 없는 값이라 형식을 확인하고 개수·길이를 제한한다 */
+export function sanitizeHistory(raw: unknown): AskTurn[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(-MAX_HISTORY_TURNS).flatMap((turn) => {
+    const { question, answer } = (turn ?? {}) as { question?: unknown; answer?: unknown };
+    const check = validateQuestion(question);
+    if (!check.ok || typeof answer !== 'string' || !answer.trim()) return [];
+    return [{ question: check.question, answer: answer.trim().slice(0, MAX_HISTORY_ANSWER_LENGTH) }];
+  });
+}
+
 // ───────────── 질문 해석 (키워드 기반) ─────────────
 
 const EVENT_HINT = /대회|일정|시합|언제|어디|접수|그랜드슬램|그랑프리|선수권|생활체육|경기도|시\s*·?\s*군|컵|챔피언십|국제|\d{1,2}\s*월|이번\s*달|다음\s*달/;

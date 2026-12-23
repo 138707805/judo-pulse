@@ -183,6 +183,38 @@ describe('POST /api/ask', () => {
     });
   });
 
+  it('이어 묻기: 직전 대화(최대 2차례·답변 600자)를 AI 메시지에 넣고 형식이 틀린 항목은 버린다', async () => {
+    const run = vi.fn(async (_model: string, _input: Record<string, unknown>) => ({ response: '12월 23일까지예요.' }));
+    const history = [
+      { question: '옛 질문', answer: '옛 답' },
+      { question: 42, answer: '형식 오류' },
+      { question: '업어치기 알려줘', answer: '가'.repeat(900) },
+    ];
+    const res = await handleAsk(req({ question: '그럼 연습은 어떻게 해?', history }), { AI: { run } }, NOW);
+    expect((await res.json()).mode).toBe('ai');
+    const { messages } = run.mock.calls[0][1] as unknown as { messages: { role: string; content: string }[] };
+    expect(messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
+    expect(messages[1].content).toBe('업어치기 알려줘');
+    expect(messages[2].content).toHaveLength(600);
+    expect(messages[3].content).toBe('그럼 연습은 어떻게 해?');
+    // 근거 지식은 앞 질문(업어치기)까지 보고 고른다
+    expect(messages[0].content).toContain('업어치기');
+  });
+
+  it('이어 묻기: Gemini 에는 user/model 순서의 contents 로 넘긴다', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '답' }] } }] }), { status: 200 }),
+    );
+    try {
+      const history = [{ question: '업어치기 알려줘', answer: '이렇게 해요.' }];
+      await handleAsk(req({ question: '그럼 연습은?', history }), { GEMINI_API_KEY: 'k' }, NOW);
+      const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body)) as { contents: { role: string }[] };
+      expect(body.contents.map((c) => c.role)).toEqual(['user', 'model', 'user']);
+    } finally {
+      fetchMock.mockRestore();
+    }
+  });
+
   it('잘못된 요청·빈 질문·너무 긴 질문은 400', async () => {
     expect((await handleAsk(req('not json'), {}, NOW)).status).toBe(400);
     expect((await handleAsk(req({ question: '  ' }), {}, NOW)).status).toBe(400);
