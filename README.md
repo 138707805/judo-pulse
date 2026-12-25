@@ -156,7 +156,7 @@ scripts/sync-judo-data.mjs 대회 일정 자동 수집 스크립트
 scripts/make_icons.py      아이콘 생성 스크립트
 .github/workflows/sync-data.yml  매일 자동 수집 → 테스트·빌드 → 커밋 → Cloudflare Pages 배포 → 수집 건강 검사
 .github/workflows/ci.yml         PR·main 푸시마다 테스트·타입 검사·빌드
-scripts/check-sync-health.mjs    수집 실패·0건이 된 소스가 있으면 워크플로를 실패로 표시(GitHub 실패 알림)
+scripts/check-sync-health.mjs    이틀 연속 수집 실패·0건이 된 소스가 있으면 워크플로를 실패로 표시(GitHub 실패 알림)
 ```
 
 ## 질문하기(AI) 설정 — Cloudflare Pages AI 바인딩 연결
