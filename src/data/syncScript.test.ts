@@ -263,16 +263,22 @@ describe('자동 수집 결과 (커밋된 데이터)', () => {
 describe('수집 건강 검사 (check-sync-health)', () => {
   const src = (id: string, status: string, count: number) => ({ id, status, count, note: '' });
 
-  it('실패한 소스와 직전에는 있던 데이터가 0건이 된 소스만 짚는다', () => {
-    const prev = { sources: [src('a', 'ok', 5), src('b', 'ok', 3), src('c', 'ok', 0), src('d', 'ok', 2)] };
-    const cur = { sources: [src('a', 'ok', 4), src('b', 'ok', 0), src('c', 'ok', 0), src('d', 'degraded', 2)] };
+  it('이틀 연속 실패한 소스와 직전에는 있던 데이터가 0건이 된 소스만 짚는다', () => {
+    const prev = {
+      sources: [src('a', 'ok', 5), src('b', 'ok', 3), src('c', 'ok', 0), src('d', 'ok', 2), src('e', 'degraded', 2)],
+    };
+    const cur = {
+      sources: [src('a', 'ok', 4), src('b', 'ok', 0), src('c', 'ok', 0), src('d', 'degraded', 2), src('e', 'error', 0)],
+    };
     const bad: string[] = unhealthySources(prev, cur);
     expect(bad).toHaveLength(2);
-    expect(bad[0]).toContain('b: ok · 0건 (직전 3건)');
-    expect(bad[1]).toContain('d: degraded');
+    expect(bad[0]).toContain('b: ok · 0건 (직전 ok · 3건)');
+    // d 는 오늘 하루만 실패 — 알리지 않는다
+    expect(bad[1]).toContain('e: error · 0건 (직전 degraded · 2건)');
   });
 
-  it('커밋된 수집 상태는 정상이고, 직전 상태 파일이 없어도 동작한다', () => {
+  it('직전 상태 파일이 없으면(첫 실행) 수집 결과와 상관없이 아무것도 짚지 않는다', () => {
+    expect(unhealthySources(null, { sources: [src('a', 'error', 0)] })).toEqual([]);
     expect(unhealthySources(null, SYNC_META)).toEqual([]);
   });
 });
