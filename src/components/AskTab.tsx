@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import {
+  MAX_HISTORY_TURNS,
   MAX_QUESTION_LENGTH,
   SUGGESTED_QUESTIONS,
   fallbackAnswer,
   validateQuestion,
   type AskAnswer,
+  type AskTurn,
 } from '../lib/ask';
 import { ExternalIcon } from './Icons';
 
@@ -15,12 +17,12 @@ interface AskTabProps {
 class AskError extends Error {}
 
 /** /api/ask 를 부르고, 함수가 없거나(로컬 vite·미리보기) 실패하면 내장 데이터 폴백으로 답한다. */
-export async function requestAnswer(question: string, today: string): Promise<AskAnswer> {
+export async function requestAnswer(question: string, today: string, history: AskTurn[] = []): Promise<AskAnswer> {
   try {
     const res = await fetch('/api/ask', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify(history.length > 0 ? { question, history } : { question }),
     });
     if (res.status === 400 || res.status === 429) {
       const data = (await res.json().catch(() => ({}))) as { error?: unknown };
@@ -48,7 +50,9 @@ export function AskTab({ today }: AskTabProps) {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<(AskAnswer & { question: string }) | null>(null);
+  // 이번 대화의 질문·답변 (최신이 앞) — 직전 2차례는 이어 묻기 맥락으로 함께 보낸다
+  const [turns, setTurns] = useState<(AskAnswer & { question: string })[]>([]);
+  const result = turns[0];
 
   const ask = async (raw: string) => {
     const check = validateQuestion(raw);
@@ -60,8 +64,13 @@ export function AskTab({ today }: AskTabProps) {
     setError('');
     setLoading(true);
     try {
-      const answer = await requestAnswer(check.question, today);
-      setResult({ ...answer, question: check.question });
+      const history = turns
+        .slice(0, MAX_HISTORY_TURNS)
+        .reverse()
+        .map((t) => ({ question: t.question, answer: t.answer }));
+      const answer = await requestAnswer(check.question, today, history);
+      setTurns((prev) => [{ ...answer, question: check.question }, ...prev]);
+      setQuestion('');
     } catch (e) {
       setError(e instanceof Error ? e.message : '잠시 후 다시 시도해 주세요.');
     } finally {
@@ -169,6 +178,22 @@ export function AskTab({ today }: AskTabProps) {
                 : 'AI 연결 없이 앱에 내장된 유도 기본 지식·대회 일정·규칙 자료에서 찾은 결과예요. 대회 일정·규칙은 공식 공지로 확인하세요.'}
             </p>
           </article>
+        )}
+        {turns.length > 0 && !loading && (
+          <div className="ask-thread" data-testid="ask-thread">
+            <p className="ask-thread-hint">
+              이어서 물어보면 앞의 질문을 기억하고 답해요.{' '}
+              <button type="button" className="ask-reset" onClick={() => setTurns([])}>
+                새 대화 시작
+              </button>
+            </p>
+            {turns.slice(1).map((t, i) => (
+              <article key={turns.length - i} className="ask-answer ask-answer-prev">
+                <p className="ask-question">Q. {t.question}</p>
+                <p className="ask-text">{t.answer}</p>
+              </article>
+            ))}
+          </div>
         )}
       </div>
     </section>

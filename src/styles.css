@@ -850,6 +850,31 @@ input {
   color: var(--muted);
 }
 
+.deadline-soon {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.save-chip {
+  cursor: pointer;
+}
+
+.save-chip:hover {
+  text-decoration: none;
+}
+
+.save-chip.is-saved {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-strong);
+}
+
 .verified {
   margin-left: auto;
   font-size: 0.75rem;
@@ -3112,6 +3137,32 @@ input {
   font-size: 0.97rem;
   line-height: 1.7;
   margin-bottom: 0.8rem;
+}
+
+.ask-thread-hint {
+  margin-top: 0.8rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.ask-reset {
+  min-height: 44px;
+  padding: 0 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--primary-strong);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ask-answer-prev {
+  border-left-color: var(--line-strong);
+  box-shadow: none;
+}
+
+.ask-answer-prev .ask-question {
+  margin-bottom: 0.4rem;
 }
 
 .ask-note {

@@ -11,6 +11,8 @@ import { NEWS } from '../data/news';
 import { LAST_SYNC_LABEL } from '../data/sync';
 import type { EventScope, JudoEvent } from '../types';
 import {
+  deadlineDate,
+  diffDays,
   formatEventDate,
   getDateBox,
   getDday,
@@ -19,19 +21,26 @@ import {
   weekdayKo,
   type DdayInfo,
 } from '../lib/dday';
-import { CloseIcon, ExternalIcon, SearchIcon } from './Icons';
+import { icsFileName, icsHref } from '../lib/calendar';
+import { readFavorites, saveFavorites } from '../lib/favorites';
+import { CalendarIcon, CloseIcon, ExternalIcon, SearchIcon, StarIcon } from './Icons';
 
-type Filter = 'all' | 'national' | 'gyeonggi' | 'lifestyle';
+type ScopeFilter = 'all' | 'national' | 'gyeonggi' | 'lifestyle';
+type Filter = ScopeFilter | 'saved';
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: '전체' },
   { id: 'national', label: '전국·국제' },
   { id: 'gyeonggi', label: '경기도·시군' },
   { id: 'lifestyle', label: '생활체육' },
+  { id: 'saved', label: '관심 대회' },
 ];
 
 /** 지난 대회는 최근 150일 이내만 '최근에 열린 대회'로 보여준다 */
 const PAST_WINDOW_DAYS = 150;
+
+/** 접수 마감이 이 날수 이내로 남으면 카드에 '마감 D-n'을 붙인다 */
+const DEADLINE_SOON_DAYS = 14;
 
 /** 대회 소식은 처음에 몇 건만 보여주고 '더 보기'로 펼친다 */
 const NEWS_PREVIEW = 6;
@@ -47,7 +56,7 @@ export function scopeOf(event: JudoEvent): EventScope {
   return event.scope ?? 'national';
 }
 
-export function matchesScopeFilter(event: JudoEvent, filter: Filter): boolean {
+export function matchesScopeFilter(event: JudoEvent, filter: ScopeFilter): boolean {
   if (filter === 'all') return true;
   if (filter === 'national') return scopeOf(event) === 'national';
   if (filter === 'gyeonggi') return scopeOf(event) === 'gyeonggi';
@@ -86,11 +95,20 @@ export function matchesEventQuery(event: JudoEvent, query: string): boolean {
   return terms.every((t) => haystack.includes(normalize(t)));
 }
 
-function EventCard({ event, today }: { event: JudoEvent; today: string }) {
+interface EventCardProps {
+  event: JudoEvent;
+  today: string;
+  saved: boolean;
+  onToggleSaved: () => void;
+}
+
+function EventCard({ event, today, saved, onToggleSaved }: EventCardProps) {
   const info = getDday(event.start, event.end, today, event.tentative);
   const box = getDateBox(event.start, event.end, event.tentative);
   const dateText = formatEventDate(event.start, event.end, event.dateLabel);
   const scope = scopeOf(event);
+  const due = event.deadline ? deadlineDate(event.deadline) : null;
+  const dueIn = due ? diffDays(today, due) : -1;
 
   return (
     <article
@@ -138,7 +156,14 @@ function EventCard({ event, today }: { event: JudoEvent; today: string }) {
           {event.deadline && (
             <div>
               <dt>접수</dt>
-              <dd>{event.deadline}</dd>
+              <dd>
+                {event.deadline}
+                {dueIn >= 0 && dueIn <= DEADLINE_SOON_DAYS && (
+                  <strong className="deadline-soon" data-testid="deadline-soon">
+                    {dueIn === 0 ? '오늘 마감' : `마감 D-${dueIn}`}
+                  </strong>
+                )}
+              </dd>
             </div>
           )}
           <div>
@@ -160,6 +185,22 @@ function EventCard({ event, today }: { event: JudoEvent; today: string }) {
               <ExternalIcon size={15} />
             </a>
           ))}
+          <button
+            type="button"
+            className={`link-chip link-chip-subtle save-chip${saved ? ' is-saved' : ''}`}
+            aria-pressed={saved}
+            onClick={onToggleSaved}
+          >
+            <StarIcon size={15} fill={saved ? 'currentColor' : 'none'} />
+            관심 대회
+          </button>
+          {/* 날짜가 확정된 예정 대회만 캘린더에 넣을 수 있다 */}
+          {info.state !== 'past' && info.state !== 'tentative' && (
+            <a className="link-chip link-chip-subtle" href={icsHref(event, today)} download={icsFileName(event)}>
+              <CalendarIcon size={15} />
+              캘린더에 추가
+            </a>
+          )}
           <span className="verified">확인 {event.verifiedAt}</span>
         </div>
       </div>
@@ -189,6 +230,16 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [showAllNews, setShowAllNews] = useState(false);
+  const [favorites, setFavorites] = useState(() => new Set(readFavorites()));
+
+  const toggleFavorite = (id: string) => {
+    const next = new Set(favorites);
+    if (!next.delete(id)) next.add(id);
+    saveFavorites([...next]);
+    setFavorites(next);
+  };
+  const inFilter = (event: JudoEvent) =>
+    filter === 'saved' ? favorites.has(event.id) : matchesScopeFilter(event, filter);
 
   const trimmedQuery = query.trim();
   const hasQuery = trimmedQuery.length > 0;
@@ -214,31 +265,32 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
   );
 
   const counts = useMemo(() => {
-    const c: Record<Filter, number> = { all: 0, national: 0, gyeonggi: 0, lifestyle: 0 };
+    const c: Record<Filter, number> = { all: 0, national: 0, gyeonggi: 0, lifestyle: 0, saved: 0 };
     for (const x of searched) {
       c.all += 1;
       if (scopeOf(x.event) === 'national') c.national += 1;
       if (scopeOf(x.event) === 'gyeonggi') c.gyeonggi += 1;
       if (x.event.category === 'lifestyle') c.lifestyle += 1;
+      if (favorites.has(x.event.id)) c.saved += 1;
     }
     return c;
-  }, [searched]);
+  }, [searched, favorites]);
 
   // 히어로 '다가오는 대회'는 현재 선택한 분류 안에서 고른다 (경기도·시군에 예정 대회가 없으면 숨김)
   const upcoming = useMemo(
     () =>
       withInfo
-        .filter((x) => x.info.state !== 'past' && matchesScopeFilter(x.event, filter))
+        .filter((x) => x.info.state !== 'past' && inFilter(x.event))
         .sort((a, b) => byStart(a.event, b.event)),
-    [withInfo, filter],
+    [withInfo, filter, favorites],
   );
   const next = upcoming[0];
   const next2 = upcoming[1];
   const next3 = upcoming[2];
 
   const visible = useMemo(
-    () => searched.filter((x) => matchesScopeFilter(x.event, filter)),
-    [searched, filter],
+    () => searched.filter((x) => inFilter(x.event)),
+    [searched, filter, favorites],
   );
 
   const upcomingVisible = useMemo(
@@ -401,7 +453,12 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
             <div className="month-items">
               {g.items.map(({ event }) => (
                 <div key={event.id} id={`event-${event.id}`}>
-                  <EventCard event={event} today={today} />
+                  <EventCard
+                    event={event}
+                    today={today}
+                    saved={favorites.has(event.id)}
+                    onToggleSaved={() => toggleFavorite(event.id)}
+                  />
                 </div>
               ))}
             </div>
@@ -425,7 +482,12 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
                 <div className="month-items">
                   {g.items.map(({ event }) => (
                     <div key={event.id} id={`event-${event.id}`}>
-                      <EventCard event={event} today={today} />
+                      <EventCard
+                    event={event}
+                    today={today}
+                    saved={favorites.has(event.id)}
+                    onToggleSaved={() => toggleFavorite(event.id)}
+                  />
                     </div>
                   ))}
                 </div>
@@ -439,7 +501,9 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
             <p>
               {hasQuery
                 ? `‘${trimmedQuery}’와 일치하는 대회가 없습니다.`
-                : '해당 분류의 대회가 없습니다.'}
+                : filter === 'saved'
+                  ? '저장한 관심 대회가 없어요. 대회 카드의 ‘관심 대회’ 버튼을 눌러 저장해 보세요.'
+                  : '해당 분류의 대회가 없습니다.'}
             </p>
             {hasQuery && (
               <button type="button" className="btn btn-ghost" onClick={() => setQuery('')}>

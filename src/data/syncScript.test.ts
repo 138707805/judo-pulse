@@ -11,6 +11,8 @@ import {
   pickNews,
   // @ts-expect-error 타입 선언이 없는 Node 수집 스크립트(.mjs)를 그대로 불러온다
 } from '../../scripts/sync-judo-data.mjs';
+// @ts-expect-error 타입 선언이 없는 Node 스크립트(.mjs)
+import { unhealthySources } from '../../scripts/check-sync-health.mjs';
 import type { JudoEvent } from '../types';
 import { NEWS } from './news';
 import { EVENTS, isSameEvent as isSameAppEvent, mergeEvents } from './events';
@@ -255,5 +257,22 @@ describe('자동 수집 결과 (커밋된 데이터)', () => {
       expect(n.url).toMatch(/^https?:\/\//);
       expect(Number.isNaN(Date.parse(n.publishedAt))).toBe(false);
     }
+  });
+});
+
+describe('수집 건강 검사 (check-sync-health)', () => {
+  const src = (id: string, status: string, count: number) => ({ id, status, count, note: '' });
+
+  it('실패한 소스와 직전에는 있던 데이터가 0건이 된 소스만 짚는다', () => {
+    const prev = { sources: [src('a', 'ok', 5), src('b', 'ok', 3), src('c', 'ok', 0), src('d', 'ok', 2)] };
+    const cur = { sources: [src('a', 'ok', 4), src('b', 'ok', 0), src('c', 'ok', 0), src('d', 'degraded', 2)] };
+    const bad: string[] = unhealthySources(prev, cur);
+    expect(bad).toHaveLength(2);
+    expect(bad[0]).toContain('b: ok · 0건 (직전 3건)');
+    expect(bad[1]).toContain('d: degraded');
+  });
+
+  it('커밋된 수집 상태는 정상이고, 직전 상태 파일이 없어도 동작한다', () => {
+    expect(unhealthySources(null, SYNC_META)).toEqual([]);
   });
 });
