@@ -95,7 +95,9 @@
 ## 기술 스택
 
 - Vite 8 + React 19 + TypeScript 7
-- Vitest 5 + Testing Library (단위·컴포넌트 테스트 81개)
+- Vitest 5 + Testing Library (단위·컴포넌트 테스트 122개)
+  - 테스트는 매일 바뀌는 자동 수집 데이터 대신 **고정 스냅숏**(`src/test/fixtures/*.json`, `vite.config.ts`의 `test.alias`)을 읽습니다. 수집된 대회가 날짜가 지나 빠지거나 소스가 하루 실패해도 테스트가 깨져 수집·배포가 멈추지 않습니다.
+  - 실제 수집 데이터는 `src/data/liveData.test.ts`가 모양(비어 있지 않음·id·날짜·링크)만 검증합니다. 스냅숏을 갱신하려면 `cp src/data/{synced-events,sync-meta,synced-news}.json src/test/fixtures/` 후 테스트를 맞춥니다.
 - `qrcode` (QR 생성)
 - 배포: Cloudflare Pages (`just-judo-news.pages.dev`, 프로젝트 `just-judo-news` / `judo-pulse.pages.dev`, 프로젝트 `judo-pulse`)
 - 자동 수집: `scripts/sync-judo-data.mjs` (Node 22 내장 fetch, 별도 의존성 없음) + GitHub Actions `.github/workflows/sync-data.yml` (매일 06:00 KST + `workflow_dispatch`)
