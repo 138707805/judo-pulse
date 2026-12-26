@@ -1,6 +1,6 @@
 {
-  "lastSyncedAt": "2026-12-25T04:23:21.656Z",
-  "lastSyncedDateKst": "2026-12-25",
+  "lastSyncedAt": "2026-12-26T00:59:39.290Z",
+  "lastSyncedDateKst": "2026-12-26",
   "sources": [
     {
       "id": "kja-schedule",
@@ -8,7 +8,7 @@
       "url": "http://judo.sports.or.kr/Match/Country/schedule.asp",
       "status": "ok",
       "count": 1,
-      "fetchedAt": "2026-12-25T04:23:23.203Z",
+      "fetchedAt": "2026-12-26T00:59:40.720Z",
       "note": "2026·2027년 등록 대회 중 예정 1건 (POST ajax/MatchList.asp 파싱)"
     },
     {
@@ -17,7 +17,7 @@
       "url": "http://judo.sports.or.kr/News/Notice/list.asp",
       "status": "ok",
       "count": 2,
-      "fetchedAt": "2026-12-25T04:23:25.208Z",
+      "fetchedAt": "2026-12-26T00:59:42.621Z",
       "note": "최신 공지 25건 중 참가신청 안내 2건 상세 파싱"
     },
     {
@@ -26,7 +26,7 @@
       "url": "https://yusulga.com/tournaments/region/%EA%B2%BD%EA%B8%B0/judo",
       "status": "ok",
       "count": 8,
-      "fetchedAt": "2026-12-25T04:23:27.098Z",
+      "fetchedAt": "2026-12-26T00:59:44.674Z",
       "note": "다가오는 0건 · 최근 지난 대회 8건 상세 확인 (경기도 시·군 대회만)"
     },
     {
@@ -35,7 +35,7 @@
       "url": "https://yusulga.com/tournaments?sport=JUDO",
       "status": "ok",
       "count": 0,
-      "fetchedAt": "2026-12-25T04:23:27.687Z",
+      "fetchedAt": "2026-12-26T00:59:45.678Z",
       "note": "다가오는 대회 0건 중 경기도 제외 0건 상세 확인"
     },
     {
@@ -44,7 +44,7 @@
       "url": "https://judowang.com/category/judo-calendar/",
       "status": "ok",
       "count": 2,
-      "fetchedAt": "2026-12-25T04:23:28.998Z",
+      "fetchedAt": "2026-12-26T00:59:47.241Z",
       "note": "WP REST 경기일정 글 22건 중 경기도 유도대회 2건 파싱"
     },
     {
@@ -52,9 +52,9 @@
       "name": "스포츠다이어리 — 대한유도회·연맹·시도 대회",
       "url": "https://judo.sportsdiary.co.kr/M_Player/Result/institute-search.asp",
       "status": "ok",
-      "count": 26,
-      "fetchedAt": "2026-12-25T04:23:31.563Z",
-      "note": "2026-07~2027-12 달력 41건 중 예정·최근 26건 상세 확인"
+      "count": 25,
+      "fetchedAt": "2026-12-26T00:59:50.010Z",
+      "note": "2026-07~2027-12 달력 41건 중 예정·최근 25건 상세 확인"
     },
     {
       "id": "ijf-competitions",
@@ -62,7 +62,7 @@
       "url": "https://ijf.org/events",
       "status": "ok",
       "count": 54,
-      "fetchedAt": "2026-12-25T04:23:32.123Z",
+      "fetchedAt": "2026-12-26T00:59:50.368Z",
       "note": "API 전체 2136건 중 예정 131건 → 주요 국제대회 23건 + 컨티넨탈 오픈·아시아 대회 31건"
     },
     {
@@ -71,7 +71,7 @@
       "url": "https://news.google.com/search?q=%EC%9C%A0%EB%8F%84%EB%8C%80%ED%9A%8C&hl=ko&gl=KR&ceid=KR:ko",
       "status": "ok",
       "count": 40,
-      "fetchedAt": "2026-12-25T04:23:32.709Z",
+      "fetchedAt": "2026-12-26T00:59:51.045Z",
       "note": "검색어 4개(유도대회 · 유도 대회 개최 · 생활체육 유도대회 · 유도 그랜드슬램) 최근 45일 기사 40건 — 제목·링크만 수집"
     },
     {
@@ -80,7 +80,7 @@
       "url": "https://ijf.org/news",
       "status": "ok",
       "count": 0,
-      "fetchedAt": "2026-12-25T04:23:33.035Z",
+      "fetchedAt": "2026-12-26T00:59:51.375Z",
       "note": "최신 기사 50건 확인 — 새 규칙 개정 공지 없음 (2026 시즌 규칙 v21.01.2026 기준 유지)"
     },
     {
@@ -89,7 +89,7 @@
       "url": "https://ggsports.or.kr/gg_sports_notice/notice_weeklyreport",
       "status": "ok",
       "count": 0,
-      "fetchedAt": "2026-12-25T04:23:34.502Z",
+      "fetchedAt": "2026-12-26T00:59:52.899Z",
       "note": "종목단체에 경기도유도회 등재 확인 · 주간일정 게시물은 2026.3.16 기준으로 최신이며 유도 일정 없음 (대회 일정 데이터로는 미사용)"
     },
     {
@@ -98,17 +98,17 @@
       "url": "http://suwonjudo.co.kr/36",
       "status": "ok",
       "count": 10,
-      "fetchedAt": "2026-12-25T04:23:35.378Z",
+      "fetchedAt": "2026-12-26T00:59:53.668Z",
       "note": "공지 10건 확인 · 2026 하반기~2027 상반기 일정 공지에 2027년 1월 중 선발 전지훈련만 있고 확정 대회 일정 없음"
     }
   ],
   "ruleWatch": {
-    "checkedAt": "2026-12-25T04:23:33.035Z",
+    "checkedAt": "2026-12-26T00:59:51.375Z",
     "status": "ok",
     "items": []
   },
   "linkChecks": {
-    "checkedAt": "2026-12-25T04:23:38.060Z",
+    "checkedAt": "2026-12-26T00:59:56.462Z",
     "total": 23,
     "ok": 22,
     "failed": [
@@ -119,11 +119,11 @@
     ]
   },
   "totals": {
-    "events": 82,
+    "events": 81,
     "gyeonggi": 13,
-    "national": 69,
+    "national": 68,
     "international": 54,
     "upcoming": 56,
-    "past": 26
+    "past": 25
   }
 }
