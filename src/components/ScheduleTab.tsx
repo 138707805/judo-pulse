@@ -12,6 +12,7 @@ import { LAST_SYNC_LABEL } from '../data/sync';
 import type { EventScope, JudoEvent } from '../types';
 import {
   deadlineDate,
+  deadlineText,
   diffDays,
   formatEventDate,
   getDateBox,
@@ -157,7 +158,7 @@ function EventCard({ event, today, saved, onToggleSaved }: EventCardProps) {
             <div>
               <dt>접수</dt>
               <dd>
-                {event.deadline}
+                {deadlineText(event.deadline, today)}
                 {dueIn >= 0 && dueIn <= DEADLINE_SOON_DAYS && (
                   <strong className="deadline-soon" data-testid="deadline-soon">
                     {dueIn === 0 ? '오늘 마감' : `마감 D-${dueIn}`}
@@ -466,13 +467,18 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
         ))}
 
         {pastGroups.length > 0 && (
-          <section className="past-section" data-testid="past-section" aria-labelledby="past-title">
-            <div className="past-head">
+          // 끝난 대회가 화면 대부분을 차지해서 접어 둔다 (검색하거나 예정 대회가 없으면 펼친다)
+          <details
+            className="past-section"
+            data-testid="past-section"
+            open={hasQuery || filter === 'saved' || upcomingGroups.length === 0}
+          >
+            <summary className="past-head">
               <h2 id="past-title" className="past-title">
                 최근에 열린 대회
               </h2>
               <span className="past-count">종료 {pastVisible.length}개 · 최근 {PAST_WINDOW_DAYS}일</span>
-            </div>
+            </summary>
             {pastGroups.map((g) => (
               <section key={g.key} className="month-group month-group-past" aria-labelledby={`past-month-${g.key}`}>
                 <h3 id={`past-month-${g.key}`} className="month-title month-title-past">
@@ -493,7 +499,7 @@ export function ScheduleTab({ today }: ScheduleTabProps) {
                 </div>
               </section>
             ))}
-          </section>
+          </details>
         )}
 
         {upcomingGroups.length === 0 && pastGroups.length === 0 && (

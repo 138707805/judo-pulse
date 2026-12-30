@@ -6,7 +6,7 @@ import type { JudoEvent, RuleChange, SourceLink } from '../types';
 import { EVENTS, SCOPE_LABEL, CATEGORY_LABEL } from '../data/events';
 import { CORE_RULE_IDS, RULES, RULE_CATEGORY_LABEL, RULES_VERIFIED_AT } from '../data/rules';
 import { JUDO_GUIDE, matchGuide } from '../data/judo-guide';
-import { formatEventDate, getDday } from './dday';
+import { deadlineText, formatEventDate, getDday } from './dday';
 
 export const MAX_QUESTION_LENGTH = 300;
 
@@ -205,7 +205,7 @@ function eventLine(e: JudoEvent, today: string): string {
     `${SCOPE_LABEL[e.scope ?? 'national']}·${CATEGORY_LABEL[e.category]}`,
   ];
   if (e.participation) bits.push(`참가: ${e.participation}`);
-  if (e.deadline) bits.push(e.deadline);
+  if (e.deadline) bits.push(deadlineText(e.deadline, today));
   return bits.join(' | ');
 }
 

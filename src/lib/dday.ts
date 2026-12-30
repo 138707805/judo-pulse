@@ -68,6 +68,13 @@ export function deadlineDate(text: string): string | null {
   return new Date(isoToUtcMs(iso)).toISOString().slice(0, 10) === iso ? iso : null;
 }
 
+/** 데이터에 적힌 '(접수 중)' 은 수집한 날의 상태라, 마감일이 지났으면 '(마감)' 으로 바꿔 보여준다 */
+export function deadlineText(text: string, todayIso: string): string {
+  const due = deadlineDate(text);
+  if (!due || !todayIso || todayIso <= due) return text;
+  return `${text.replace(/\s*\((?:접수 중|마감)\)\s*$/, '')} (마감)`;
+}
+
 export function weekdayKo(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return WEEKDAYS_KO[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
