@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   deadlineDate,
+  deadlineText,
   diffDays,
   formatDateKo,
   formatEventDate,
@@ -108,6 +109,14 @@ describe('접수 마감일', () => {
     expect(deadlineDate('접수 2026.12.8~12.23 13:00 (접수 중)')).toBe('2026-12-23');
     // 연도를 생략한 끝 날짜가 다음 해로 넘어가는 경우
     expect(deadlineDate('접수 2026.12.28~1.5')).toBe('2027-01-05');
+  });
+
+  it('마감일이 지나면 수집할 때 적힌 접수 중을 마감으로 바꿔 보여준다', () => {
+    const open = '접수 2026.12.8~12.23 13:00 (접수 중)';
+    expect(deadlineText(open, '2026-12-23')).toBe(open);
+    expect(deadlineText(open, '2026-12-24')).toBe('접수 2026.12.8~12.23 13:00 (마감)');
+    expect(deadlineText('참가신청 2026.10.06 ~ 2026.10.15', '2026-12-31')).toBe('참가신청 2026.10.06 ~ 2026.10.15 (마감)');
+    expect(deadlineText('현장 접수', '2026-12-31')).toBe('현장 접수');
   });
 
   it('날짜가 없거나 달력에 없는 날짜면 null', () => {

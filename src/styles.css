@@ -2798,6 +2798,22 @@ input {
   gap: 0.4rem;
 }
 
+summary.past-head {
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+summary.past-head::after {
+  content: '펼치기';
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+details[open] > summary.past-head::after {
+  content: '접기';
+}
+
 .past-title {
   margin: 0;
   font-size: 1.12rem;

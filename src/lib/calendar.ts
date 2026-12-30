@@ -1,5 +1,5 @@
 import type { JudoEvent } from '../types';
-import { deadlineDate, isoToUtcMs } from './dday';
+import { deadlineDate, deadlineText, isoToUtcMs } from './dday';
 
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/([;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
 const ymd = (iso: string) => iso.replace(/-/g, '');
@@ -17,7 +17,7 @@ export function buildIcs(event: JudoEvent, today = ''): string {
   const description = [
     event.kind,
     event.participation && `참가: ${event.participation}`,
-    event.deadline && `접수: ${event.deadline}`,
+    event.deadline && `접수: ${deadlineText(event.deadline, today)}`,
     `주최: ${event.organizer}`,
     event.url,
   ]
